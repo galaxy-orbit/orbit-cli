@@ -5,121 +5,152 @@
 
 Part of the [Orbit framework](https://github.com/galaxy-orbit/orbit) — a NestJS-style backend framework for [Bun](https://bun.sh).
 
+`orbit-cli` is a **Bun-only** CLI: it uses `Bun.spawn`, `Bun.Transpiler` and `fs/promises.exists`. Node is not supported as the CLI runtime.
+
 ## Installation
 
 ```bash
-bun add @galaxy-stack/orbit-cli
+# project-local
+bun add -d @galaxy-stack/orbit-cli
+
+# or global
+bun add -g @galaxy-stack/orbit-cli
 ```
 
-# orbit
-
-## Mô tả
-CLI tool cho Orbit framework để scaffolding projects và generate components.
-
-## Cài đặt
-
-```bash
-bun add -g orbit
-# hoặc
-npx orbit
-```
+Run it with `bunx @galaxy-stack/orbit-cli <command>`, `./node_modules/.bin/orbit <command>` (after a local install), or the globally installed `orbit` binary. (Use the scoped package with `bunx`; a bare `bunx orbit` resolves an unrelated npm package.) The published binary is `./dist/index.js` with a `#!/usr/bin/env bun` shebang — Node is not a supported runtime for the CLI itself.
 
 ## Commands
 
-### 1. Tạo Project mới
+### `orbit new <name>`
+
+Create a project. Templates: `api` (default), `graphql`, `microservice`.
 
 ```bash
 orbit new my-app
 orbit new my-app --template api
 orbit new my-app --template graphql
 orbit new my-app --template microservice
+orbit new my-app --directory ./apps/orders --skip-install
+orbit n my-app -t graphql
 ```
 
-### 2. Generate Components
+Options:
+
+| Option | Description |
+|---|---|
+| `-d, --directory <directory>` | Destination directory (defaults to `<name>`) |
+| — | `<name>` must be a valid lowercase npm package name (`[a-z0-9][a-z0-9._-]*`); otherwise the command exits 1 before writing anything. An existing target directory is never overwritten. |
+| `-t, --template <template>` | `api` \| `graphql` \| `microservice` (default `api`). Anything else exits non-zero before writing files. |
+| `--skip-install` | Do not run `bun install` after scaffolding |
+
+What each template writes:
+
+- **api** — `src/main.ts`, `app.module.ts`, `app.controller.ts`, `app.service.ts`; `GET /` returns a JSON greeting.
+- **graphql** — `src/main.ts`, `app.module.ts`, `app.resolver.ts`. `GraphQLModule.forRoot({ path: '/graphql', playground, introspection, security: { maxDepth: 10, maxComplexity: 1000, maxAliases: 30 }, resolvers: [AppResolver] })` builds the schema; `main.ts` resolves `GraphQLHandler` from the container and forwards `/graphql` requests to it (the module does not mount HTTP itself). Playground and introspection are disabled when `NODE_ENV=production`.
+- **microservice** — `src/main.ts`, `app.module.ts`, `app.handler.ts`, `app.service.ts`. Imports `@galaxy-stack/orbit-microservices-tcp` for transport registration, creates the TCP server with `MicroserviceFactory.create({ transport: Transport.TCP, options })`, and attaches `AppHandler` handlers. `@MessagePattern` / `@EventPattern` are the decorators.
+
+Dependency ranges in the generated `package.json` are resolved from the registry at scaffold time (with pinned fallbacks such as `@galaxy-stack/orbit-core ^0.3.0` and `@galaxy-stack/orbit-common ^0.2.0`) so a scaffold never points at a stale literal.
+
+### `orbit generate <schematic> <name>` (`g`)
 
 ```bash
-# Controller
-orbit generate controller user
-orbit g co user
-
-# Service
-orbit generate service user
-orbit g s user
-
-# Module
-orbit generate module user
-orbit g mo user
-
-# Guard
-orbit generate guard auth
-orbit g gu auth
-
-# Pipe
-orbit generate pipe validation
-orbit g pi validation
-
-# Interceptor
-orbit generate interceptor logging
-orbit g in logging
-
-# Middleware
-orbit generate middleware cors
-orbit g mi cors
-
-# Filter
-orbit generate filter http-exception
-orbit g f http-exception
-
-# Resource (CRUD)
-orbit generate resource user
-orbit g res user
+orbit g co user            # controller
+orbit g s user             # service
+orbit g mo user            # module
+orbit g gu auth            # guard
+orbit g pi validation      # pipe
+orbit g in logging         # interceptor
+orbit g mi cors            # middleware
+orbit g f http-exception   # filter
+orbit g res user           # REST resource: controller + service + module + dto
+orbit g resolver user      # GraphQL resolver
+orbit g graphql-resource user   # resolver + service + entity + input + module
+orbit g handler user       # microservice handler
+orbit g microservice-resource user  # handler + service + module + client
 ```
 
-### 3. Development Server
+Aliases: `co`, `s`, `mo`, `gu`, `pi`, `in`, `mi`, `f`, `res`, `r`, `gql`, `h`, `ms`.
+
+Options:
+
+| Option | Description |
+|---|---|
+| `-p, --path <path>` | Target directory (default `src`) |
+| `--flat` | Put files directly in `--path` instead of `<path>/<name>/` |
+| `--no-spec` | Skip the generated `.spec.ts` |
+| `-d, --dry-run` | Print planned files and module edits without writing |
+| — | `--flat` applies to every schematic including multi-file resources; existing files are always skipped, never overwritten. |
+| `--skip-import` | Do not edit the nearest module file |
+| `-m, --module <module>` | Module file to update |
+
+The generator auto-imports the new class into the nearest `*.module.ts` for `controller`, `service`, `module`, `guard`, `pipe`, `interceptor`, `middleware` and `filter`; if the module does not declare the target array yet (for example the `orbit new` `AppModule`, which only has `controllers` and `providers`), the array is added to `@Module({...})`. Resolvers are not auto-imported into modules (`GraphQLModule.forRoot({ resolvers: [...] })` lists them and registers them as DI providers, so constructor injection works) and handlers are attached to a microservice server with `bindHandlers`. `resolver` also emits the `<name>.service.ts`, `<name>.entity.ts` and `<name>.input.ts` files it imports (using the exported `ID` scalar and bare `@InputType()`, which keeps the class name as the GraphQL type). Generated code uses the published package split: route decorators and pipes from `@galaxy-stack/orbit-core`, parameter/method decorators and `Catch` from `@galaxy-stack/orbit-common`, GraphQL decorators from `@galaxy-stack/orbit-graphql`, and microservice decorators from `@galaxy-stack/orbit-microservices`. The `filter` template is a `@Catch()` catch-all that checks `instanceof HttpException` and returns `undefined` for anything else: orbit-core 0.3.0 matches `@Catch(T)` via `instanceof` (empty `@Catch()` = catch-all, non-matching filters skipped), while 0.2.4 and earlier ignored `@Catch` metadata and ran every attached filter for every exception — the catch-all + `instanceof` + `undefined` fallthrough shape works on both. Generated `.spec.ts` files construct controllers with a stub service.
+
+### `orbit dev` (`d`)
 
 ```bash
 orbit dev
 orbit dev --port 3000
-orbit dev --watch
+orbit dev --entry src/main.ts
+orbit dev --transpile     # transpile once with Bun.Transpiler and report timing
 ```
 
-### 4. Build
+Runs `bun run --watch <entry>` with inherited stdio; `--port` sets `process.env.PORT`. There is no `dev --watch` flag — watch mode is the default.
+
+### `orbit build` (`b`)
 
 ```bash
 orbit build
 orbit build --minify
-orbit build --target bun
+orbit build --entry src/main.ts --outdir dist
 ```
 
-### 5. Test
+Runs `bun build <entry> --outdir <outdir> --target bun` (`--minify` adds `--minify`). The target is fixed to Bun.
+
+### `orbit test` (`t`)
 
 ```bash
 orbit test
 orbit test --watch
 orbit test --coverage
+orbit test --pattern user
 ```
 
-## Auto-import
+Wraps `bun test` and exits with its status.
 
-CLI tự động update module imports khi generate:
+### `orbit migrate [path]`
 
-```typescript
-// Trước
-@Module({
-  controllers: [],
-  providers: [],
-})
-class AppModule {}
+Migrate a NestJS project. Subcommands: `orbit migrate analyze [path]` and `orbit migrate imports [path]`.
 
-// Sau generate controller user
-@Module({
-  controllers: [UserController],  // Auto-imported
-  providers: [],
-})
-class AppModule {}
+```bash
+orbit migrate --dry-run
+orbit migrate ./my-nest-app --skip-backup --verbose
+orbit migrate analyze ./my-nest-app
+orbit migrate imports ./my-nest-app --dry-run
 ```
 
-## Project Structure
+What it automates:
+
+- Rewrites `@nestjs/*` imports to `@galaxy-stack/orbit-*` (platform adapters map to `@galaxy-stack/orbit-platform-bun`).
+- Rewrites `NestFactory.create` to `OrbitFactory.create` (renaming the `NestFactory` import to `OrbitFactory` and stripping the generic type argument, which `OrbitFactory.create` does not accept); `NestFactory.createMicroservice` and `createApplicationContext` are reported as warnings with the real replacement (`MicroserviceFactory.create`, or `OrbitFactory.create` + `app.close()`).
+- Rewrites `bcrypt.hash` / `bcrypt.compare` to `Bun.password.hash` / `Bun.password.verify`.
+- Rewrites `AuthGuard('jwt')` to the DI-provided `JwtAuthGuard` from `@galaxy-stack/orbit-auth` (renaming an `AuthGuard` import when it is no longer used) and warns to configure `AuthModule.forRoot({ jwt: { secret } })`; `JwtAuthGuard` reads `Authorization: Bearer <token>`, sets `request.user` and enforces `@Public()` / `@Roles()`, and its `UnauthorizedException` / `ForbiddenException` map to 401/403 through the core pipeline (no filter required). Non-JWT strategies warn that a custom guard is required (the published package has no `LocalAuthGuard`).
+- Rewrites platform types `NestExpressApplication` / `NestFastifyApplication` to `OrbitApplication` and comments out every `bcrypt` import shape (namespace, default, named), warning when unrewritten `bcrypt.*` calls remain.
+- Updates `package.json` dependencies (`@galaxy-stack/orbit-*`; keeps or adds `reflect-metadata ^0.2.2` when NestJS packages are removed), drops `@nestjs/cli` / `@nestjs/schematics`, swaps `@nestjs/testing` for `@galaxy-stack/orbit-testing`, and rewrites `src/main.ts` bootstrap imports. A project without NestJS dependencies is left untouched.
+- Backs up modified files to `<file>.bak` unless `--skip-backup`.
+- Accepts relative or absolute project paths; `--dry-run` reports what would change without writing files or backups.
+- `orbit migrate analyze [path]` prints a compatibility report without writing anything; `orbit migrate imports [path] [--dry-run]` rewrites imports only (no `package.json`, no `main.ts`, no backups).
+
+`orbit migrate` does **not** rewrite modules, controllers, DTOs or database code, and it does not write a migration guide file — the report prints per-file changes and warnings (Zod validation, Drizzle + `DATA_SOURCE`, `JwtAuthGuard`, remaining `bcrypt` calls). Import rewriting splits `@nestjs/common` automatically: route/DI decorators (`Controller`, `Get`, `Post`, `Put`, `Patch`, `Delete`, `Head`, `Options`, `All`, `Module`, `Global`, `Injectable`, `Inject`, `Optional`, `Scope`) go to `@galaxy-stack/orbit-core`; parameter/method decorators, `Catch` and the exception classes go to `@galaxy-stack/orbit-common`. `@nestjs/typeorm`, `@nestjs/mongoose` and `@nestjs/sequelize` are intentionally **not** rewritten (there is no drop-in `TypeOrmModule` / `MongooseModule` / `SequelizeModule` export) — they are reported as manual-review warnings and left in `package.json`. `--verbose` lists per-file changes.
+
+### `orbit info` (`i`)
+
+Prints the CLI version (read from `package.json`), Bun version, OS/architecture, template defaults, registered commands and migrate subcommands.
+
+### `orbit --version` / `--help`
+
+`--version` reads `package.json` at runtime (no hardcoded literal). Every command has a `--help` page.
+
+## Generated project layout (`api` template)
 
 ```
 my-app/
@@ -127,86 +158,25 @@ my-app/
 │   ├── main.ts
 │   ├── app.module.ts
 │   ├── app.controller.ts
-│   ├── app.service.ts
-│   └── users/
-│       ├── users.module.ts
-│       ├── users.controller.ts
-│       ├── users.service.ts
-│       └── dto/
-│           └── create-user.dto.ts
-├── test/
-│   └── app.e2e-spec.ts
+│   └── app.service.ts
 ├── package.json
 ├── tsconfig.json
-└── bunfig.toml
+├── .gitignore
+└── README.md
 ```
 
-## Options
+`graphql` swaps the controller/service pair for `app.resolver.ts`; `microservice` writes `app.handler.ts` and `app.service.ts`.
 
-```bash
-# Generate với spec file
-orbit g co user --spec
+## Requirements
 
-# Generate không có spec
-orbit g co user --no-spec
+- Bun (the CLI and every scaffolded project target Bun; generated `tsconfig.json` enables `experimentalDecorators` and `emitDecoratorMetadata`).
 
-# Dry run (không tạo file)
-orbit g co user --dry-run
+## Benchmarks
 
-# Flat structure (không tạo folder)
-orbit g co user --flat
-```
+The benchmark suite lives in [benchmarks/README.md](./benchmarks/README.md) and is not part of the published CLI package.
 
-## Benchmark hiệu năng
+## Links
 
-Repo này kèm bộ benchmark thực tế so sánh Orbit với Elysia, Hono, Fastify, Express, NestJS (Express/Fastify) — từ hello-world đơn giản đến kết nối SQLite thật. Xem chi tiết tại [benchmarks/README.md](./benchmarks/README.md).
-
-### Cài đặt & chạy nhanh
-
-```bash
-git clone https://github.com/galaxy-orbit/orbit-cli.git
-cd orbit-cli/benchmarks
-bun install
-bun run src/runner.ts --runs=3   # full suite (7 framework × 8 scenario, best-of-3)
-bun run src/runner.ts --duration=5   # chạy nhanh
-bun run src/runner.ts --scenario=db-sqlite   # một scenario cụ thể
-```
-
-### Yêu cầu phiên bản
-
-- **Bun ≥ 1.2** (Orbit, Elysia, Hono) — khuyến nghị 1.3.x
-- **Node.js ≥ 22.5** (Express, Fastify, NestJS — cần `node:sqlite` builtin)
-- `autocannon` tự tải qua `npx` khi chạy lần đầu
-
-### Kết quả mới nhất (macOS Intel i5 2.0GHz, Bun 1.3.14, Node 26.9, 10 connections × 10s × best-of-3)
-
-Orbit **0.2.1** với các tối ưu hot-path, `security: false` trong benchmark (mọi framework đều không bật security headers mặc định — helmet/secure-headers là plugin opt-in). Mọi server dùng chung schema SQLite + prepared statement. Đậm = cao nhất:
-
-| Scenario | Orbit | Elysia | Hono | Fastify | NestJS Fastify | NestJS Express | Express |
-|---|---|---|---|---|---|---|---|
-| hello-world | **31,315** | 26,804 | 29,825 | 23,813 | 23,227 | 10,741 | 7,499 |
-| json-serialization | 28,816 | **31,463** | 28,687 | 18,682 | 21,617 | 10,296 | 9,006 |
-| path-params | 28,445 | **32,594** | 30,037 | 20,277 | 21,873 | 10,187 | 9,975 |
-| query-params | 23,112 | **31,853** | 29,618 | 18,142 | 20,529 | 8,990 | 8,901 |
-| body-parsing | 22,859 | **27,258** | 19,672 | 12,819 | 13,529 | 7,475 | 7,248 |
-| db-sqlite | 27,771 | **35,129** | 25,294 | 21,766 | 23,556 | 15,730 | 14,330 |
-| db-list | 13,972 | **15,371** | 11,533 | 5,583 | 6,780 | 4,601 | 4,534 |
-| db-insert | 17,049 | 12,815 | **17,142** | 11,459 | 12,539 | 6,406 | 7,433 |
-
-Cold start & bộ nhớ:
-
-| Framework | Cold start | RSS |
-|---|---|---|
-| Hono | 113ms | 27.4MB |
-| **Orbit** | **133ms** | **25.8MB** |
-| Elysia | 217ms | 42.4MB |
-| Express | 526ms | 59.6MB |
-| Fastify | 627ms | 67.4MB |
-| NestJS Fastify | 925ms | 81.4MB |
-| NestJS Express | 1,331ms | 79.0MB |
-
-### Điều gì khiến Orbit nhanh?
-
-Kể từ 0.2.1: static route index O(1), parse pathname bằng `indexOf`/`slice` thay vì `new URL()` (~25× nhanh hơn), lazy-parse query/body/headers, cache pipeline metadata, secure headers set in-place. Full chi tiết trong [benchmarks/README.md](./benchmarks/README.md).
-
-**Kết luận thực tế:** Orbit nhanh hơn mọi full framework ở cả 8 scenarios — hơn **NestJS Express 1.8–3.1×**, hơn **NestJS Fastify 1.1–2.1×**, hơn **Fastify 1.3–2.5×**, hơn **Express 1.9–4.2×** — trong khi là framework duy nhất của nhóm này có cold start 133ms + RSS 25.8MB thấp nhất. So với micro-frameworks (Elysia, Hono — không DI/decorators/pipeline): Orbit thắng hello-world (+17% so Elysia), db-insert (+33%), body-parsing/db-list/db-sqlite (thắng Hono); Elysia nhỉnh hơn 9–27% ở json/path/query — một sự cân bằng rất sát cho một framework có đủ DI + pipeline.
+- Documentation: https://galaxy-orbit-framework.vercel.app
+- MCP & AI agent setup: [docs-github-mcp.md](./docs-github-mcp.md)
+- Issues: https://github.com/galaxy-orbit/orbit-cli/issues

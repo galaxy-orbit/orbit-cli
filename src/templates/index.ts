@@ -103,20 +103,24 @@ export class ${className}Middleware implements GalaxyMiddleware {
 }
 
 export function filterTemplate(name: string, className: string): string {
-  return `import { Injectable, Catch } from '@galaxy-stack/orbit-core';
+  return `import { Injectable, HttpException } from '@galaxy-stack/orbit-core';
 import type { ExceptionFilter, ExecutionContext } from '@galaxy-stack/orbit-core';
-import { HttpException } from '@galaxy-stack/orbit-core';
+import { Catch } from '@galaxy-stack/orbit-common';
 
-@Catch(HttpException)
+// Catch-all on purpose: orbit-core 0.3.0 matches @Catch(T) via instanceof (empty @Catch() = catch-all,
+// non-matching filters skipped); 0.2.4 and earlier ignored @Catch metadata and ran every attached
+// filter for every exception. The instanceof check plus returning undefined for anything else works
+// on both and lets the pipeline fall through to the built-in HttpException mapping.
+@Catch()
 @Injectable()
 export class ${className}Filter implements ExceptionFilter {
-  catch(exception: HttpException, context: ExecutionContext) {
-    const request = context.getRequest<Request>();
+  catch(exception: unknown, context: ExecutionContext) {
+    if (!(exception instanceof HttpException)) return undefined;
     const status = exception.getStatus();
     const message = exception.message;
-    
+
     return new Response(
-      JSON.stringify({ statusCode: status, message, timestamp: new Date().toISOString() }),
+      JSON.stringify({ statusCode: status, message, path: new URL(context.getRequest<Request>().url).pathname, timestamp: new Date().toISOString() }),
       { status, headers: { 'Content-Type': 'application/json' } }
     );
   }
@@ -126,14 +130,16 @@ export class ${className}Filter implements ExceptionFilter {
 
 export function resolverTemplate(name: string, className: string): string {
   const camelName = toCamelCase(name);
-  return `import { Injectable } from '@galaxy-stack/orbit-core';
-import { Resolver, Query, Mutation, Args, ID } from '@galaxy-stack/orbit-graphql';
+  return `import { Resolver, Query, Mutation, Args, ID } from '@galaxy-stack/orbit-graphql';
 import { ${className}Service } from './${name}.service';
 import { ${className} } from './${name}.entity';
 import { Create${className}Input, Update${className}Input } from './${name}.input';
 
+// GraphQLModule.forRoot({ resolvers: [${className}Resolver] }) registers the resolver
+// as a DI provider, so constructor injection resolves ${className}Service from the
+// module graph (orbit-graphql 0.1.16+). Mount the GraphQLHandler from main.ts —
+// GraphQLModule builds the schema but does not attach HTTP routing.
 @Resolver(() => ${className})
-@Injectable()
 export class ${className}Resolver {
   constructor(private readonly ${camelName}Service: ${className}Service) {}
 
@@ -148,14 +154,14 @@ export class ${className}Resolver {
   }
 
   @Mutation(() => ${className})
-  create${className}(@Args('input') input: Create${className}Input): Promise<${className}> {
+  create${className}(@Args('input', { type: () => Create${className}Input }) input: Create${className}Input): Promise<${className}> {
     return this.${camelName}Service.create(input);
   }
 
   @Mutation(() => ${className}, { nullable: true })
   update${className}(
     @Args('id', { type: () => ID }) id: string,
-    @Args('input') input: Update${className}Input
+    @Args('input', { type: () => Update${className}Input }) input: Update${className}Input
   ): Promise<${className} | null> {
     return this.${camelName}Service.update(id, input);
   }
@@ -227,30 +233,37 @@ export class ${className}Service {
 @ObjectType()
 export class ${className} {
   @Field(() => ID)
-  id: string;
+  id!: string;
 
   @Field()
-  name: string;
+  name!: string;
 
   @Field()
-  createdAt: Date;
+  createdAt!: Date;
 }
 `,
-    input: `import { InputType, Field, PartialType } from '@galaxy-stack/orbit-graphql';
+    input: `import { InputType, Field } from '@galaxy-stack/orbit-graphql';
 
+// @InputType() uses the class name as the GraphQL type name (CreateXInput stays
+// CreateXInput); pass an explicit name only if you want a different one.
 @InputType()
 export class Create${className}Input {
   @Field()
-  name: string;
+  name!: string;
 }
 
 @InputType()
-export class Update${className}Input extends PartialType(Create${className}Input) {}
+export class Update${className}Input {
+  @Field({ nullable: true })
+  name?: string;
+}
 `,
     module: `import { Module } from '@galaxy-stack/orbit-core';
 import { ${className}Resolver } from './${name}.resolver';
 import { ${className}Service } from './${name}.service';
 
+// GraphQLModule.forRoot({ resolvers: [${className}Resolver] }) registers resolvers as DI
+// providers, so constructor injection works once this module is imported by AppModule.
 @Module({
   providers: [${className}Resolver, ${className}Service],
   exports: [${className}Service],
@@ -351,22 +364,37 @@ export class ${className}Service {
   }
 }
 `,
-    module: `import { Module } from '@galaxy-stack/orbit-core';
+    module: `import '@galaxy-stack/orbit-microservices-tcp';
+import { Module } from '@galaxy-stack/orbit-core';
+import { ClientsModule, Transport } from '@galaxy-stack/orbit-microservices';
 import { ${className}Handler } from './${name}.handler';
 import { ${className}Service } from './${name}.service';
+import { ${className}Client, ${className.toUpperCase()}_CLIENT } from './${name}.client';
 
 @Module({
-  providers: [${className}Handler, ${className}Service],
-  exports: [${className}Service],
+  imports: [
+    ClientsModule.register([
+      {
+        name: ${className.toUpperCase()}_CLIENT,
+        transport: Transport.TCP,
+        options: { host: process.env.TCP_HOST ?? '127.0.0.1', port: Number(process.env.TCP_PORT ?? 3001) },
+      },
+    ]),
+  ],
+  providers: [${className}Handler, ${className}Service, ${className}Client],
+  exports: [${className}Service, ${className}Client],
 })
 export class ${className}Module {}
 `,
     client: `import { Injectable } from '@galaxy-stack/orbit-core';
+import { Inject } from '@galaxy-stack/orbit-core';
 import { ClientProxy } from '@galaxy-stack/orbit-microservices';
+
+export const ${className.toUpperCase()}_CLIENT = '${className.toUpperCase()}_CLIENT';
 
 @Injectable()
 export class ${className}Client {
-  constructor(private readonly client: ClientProxy) {}
+  constructor(@Inject(${className.toUpperCase()}_CLIENT) private readonly client: ClientProxy) {}
 
   async findAll(): Promise<any[]> {
     return this.client.send('${camelName}.findAll', {});
@@ -406,7 +434,8 @@ export interface ResourceFiles {
 export function resourceTemplate(name: string, className: string): ResourceFiles {
   const camelName = toCamelCase(name);
   return {
-    controller: `import { Controller, Get, Post, Body, Param, Put, Delete } from '@galaxy-stack/orbit-core';
+    controller: `import { Controller, Get, Post, Put, Delete } from '@galaxy-stack/orbit-core';
+import { Body, Param } from '@galaxy-stack/orbit-common';
 import { ${className}Service } from './${name}.service';
 import type { Create${className}Dto, Update${className}Dto } from './${name}.dto';
 

@@ -6,10 +6,9 @@ async function bootstrap() {
   const app = await OrbitFactory.create(AppModule);
   
   // Enable CORS if needed
-  // app.use(new CorsMiddleware());
+  // app.enableCors();
   
-  // Global prefix
-  // app.setGlobalPrefix('api');
+  // Global prefix belongs on the controller, e.g. @Controller('api/users');
   
   const port = process.env.PORT || 3000;
   await app.listen(port);
@@ -42,11 +41,11 @@ export const packageJsonUpdates = {
     '@galaxy-stack/orbit-core': 'latest',
     '@galaxy-stack/orbit-common': 'latest',
     '@galaxy-stack/orbit-config': 'latest',
-    'reflect-metadata': '^0.1.13',
+    'reflect-metadata': '^0.2.2',
   },
   devDependencies: {
     '@galaxy-stack/orbit-testing': 'latest',
-    'orbit': 'latest',
+    '@galaxy-stack/orbit-cli': 'latest',
     '@types/bun': 'latest',
   },
   scripts: {
@@ -112,8 +111,8 @@ Your project uses TypeORM. Orbit recommends Drizzle ORM for better TypeScript su
    private userRepository: Repository<User>
 
    // After (Drizzle)
-   @InjectDatabase()
-   private db: Database
+   @Inject(DATA_SOURCE)
+   private dataSource: BunDataSource
    \`\`\`
 
 `;
@@ -130,7 +129,7 @@ Your project uses Passport.js strategies. Orbit provides built-in auth:
    @UseGuards(AuthGuard('jwt'))
 
    // After
-   @UseGuards(JwtAuthGuard)
+   @UseGuards(JwtAuthGuard) // from @galaxy-stack/orbit-auth, configured via AuthModule.forRoot({ jwt: { secret } })
    \`\`\`
 
 2. Use @galaxy-stack/orbit-auth for JWT and password services:
@@ -210,8 +209,8 @@ type CreateUserDto = z.infer<typeof CreateUserSchema>;
 
 ## Getting Help
 
-- Documentation: https://orbit.dev/docs
-- GitHub Issues: https://github.com/orbit/orbit/issues
+- Documentation: https://galaxy-orbit-framework.vercel.app
+- GitHub Issues: https://github.com/galaxy-orbit/orbit/issues
 `;
 
   return guide;

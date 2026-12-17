@@ -70,5 +70,6 @@ app.get('/db/users/:id', (request, reply) => {
   reply.send(getUserStmt.get(Number(request.params.id)));
 });
 
-await app.listen({ port: 3004 });
-console.log('Fastify server running on port 3004');
+const port = Number(process.env.PORT || 3004);
+await app.listen({ port });
+console.log(`Fastify server running on port ${port}`);

@@ -12,7 +12,8 @@ const getUserStmt = db.prepare('SELECT * FROM users WHERE id = ?');
 const listUsersStmt = db.prepare('SELECT id, name, email, age FROM users LIMIT 50');
 const insertUserStmt = db.prepare('INSERT INTO users (name, email, age) VALUES (?, ?, ?)');
 
-const JSON_PAYLOAD = {
+function makeJsonPayload() {
+  return {
   id: 1,
   name: 'John Doe',
   email: 'john@example.com',
@@ -33,7 +34,8 @@ const JSON_PAYLOAD = {
       notifications: true,
     },
   },
-};
+  };
+}
 
 @Controller()
 class BenchController {
@@ -49,7 +51,7 @@ class BenchController {
 
   @Get('json')
   json() {
-    return JSON_PAYLOAD;
+    return makeJsonPayload();
   }
 
   @Get('users/:id')
@@ -88,5 +90,6 @@ class BenchController {
 class AppModule {}
 
 const app = await NestFactory.create(AppModule, { logger: false });
-await app.listen(3006);
-console.log('NestJS (Express) server running on port 3006');
+const port = Number(process.env.PORT || 3006);
+await app.listen(port);
+console.log(`NestJS (Express) server running on port ${port}`);

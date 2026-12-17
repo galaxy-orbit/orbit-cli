@@ -72,7 +72,44 @@ describe('addImportToModule', () => {
     expect(content).toMatch(/imports:\s*\[\s*LoggerModule\s*\]/);
   });
 
-  test('fails gracefully when the array does not exist', async () => {
+  test('creates a missing metadata array inside @Module({...})', async () => {
+    const dir = makeTmp();
+    const modPath = join(dir, 'app.module.ts');
+    writeFileSync(modPath, `import { Module } from '@galaxy-stack/orbit-core';
+
+@Module({
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
+`);
+
+    const result = await addImportToModule(
+      modPath, 'InvoiceModule', './invoice/invoice.module', 'imports',
+    );
+    expect(result.success).toBe(true);
+    expect(result.message).toContain('imports: [InvoiceModule]');
+
+    const content = readFileSync(modPath, 'utf-8');
+    expect(content).toContain("import { InvoiceModule } from './invoice/invoice.module';");
+    expect(content).toContain('imports: [InvoiceModule],');
+    expect(content).toContain('controllers: [AppController]');
+    expect(content).toContain('providers: [AppService]');
+  });
+
+  test('creates the first property for an empty @Module({})', async () => {
+    const dir = makeTmp();
+    const modPath = join(dir, 'app.module.ts');
+    writeFileSync(modPath, `@Module({})
+export class EmptyModule {}\n`);
+
+    const result = await addImportToModule(modPath, 'XService', './x.service', 'providers');
+    expect(result.success).toBe(true);
+    const content = readFileSync(modPath, 'utf-8');
+    expect(content).toContain('providers: [XService]');
+  });
+
+  test('fails gracefully when there is no @Module decorator at all', async () => {
     const dir = makeTmp();
     const modPath = join(dir, 'app.module.ts');
     writeFileSync(modPath, `export class BareModule {}\n`);
@@ -118,7 +155,7 @@ export class AppModule {}
     expect(content).toContain('exports: [UserService]');
   });
 
-  test('reports failure when target array is missing', async () => {
+  test('adds an exports array when the module has none', async () => {
     const dir = makeTmp();
     const modPath = join(dir, 'app.module.ts');
     writeFileSync(modPath, sampleModule);
@@ -126,8 +163,10 @@ export class AppModule {}
     const result = await addImportToModule(
       modPath, 'UserService', './user.service', 'exports',
     );
-    expect(result.success).toBe(false);
-    expect(result.message).toContain('Could not find exports array');
+    expect(result.success).toBe(true);
+    const content = readFileSync(modPath, 'utf-8');
+    expect(content).toContain('exports: [UserService],');
+    expect(content).toContain('providers: [UserService]');
   });
 });
 

@@ -87,5 +87,6 @@ class AppModule {}
 // security headers are opt-in in every other framework too (helmet/secure-headers are plugins)
 // — disabled here for a fair comparison
 const app = await BunFactory.create(AppModule, { security: false });
-await app.listen(3001);
-console.log('Orbit server running on port 3001');
+const port = Number(process.env.PORT || 3001);
+await app.listen(port);
+console.log(`Orbit server running on port ${port}`);

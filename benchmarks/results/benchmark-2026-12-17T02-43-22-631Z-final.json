@@ -1,0 +1,1934 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-17T02:23:28.724Z",
+    "host": {
+      "platform": "darwin",
+      "arch": "x64",
+      "release": "25.6.0",
+      "cpu": "Intel(R) Core(TM) i5-1038NG7 CPU @ 2.00GHz",
+      "cores": 8,
+      "totalMemGb": 16
+    },
+    "runtimes": {
+      "bun": "1.4.5",
+      "node": "26.9.0"
+    },
+    "methodology": {
+      "connections": 10,
+      "durationSec": 6,
+      "runs": 2,
+      "warmupSec": 1,
+      "tool": "7.15.0",
+      "dbPath": "/db/users/42",
+      "note": "All servers share the same SQLite schema, seed data (users 1-100), prepared statements and payloads; Orbit runs with security: false to match other frameworks (security headers are opt-in plugins elsewhere). Database scenarios use bun:sqlite / node:sqlite respectively; raw baselines use the same runtime-native SQLite binding. Values are best-of-N after warmup; timestamps excluded from conformance."
+    },
+    "targets": [
+      {
+        "name": "Orbit",
+        "runtime": "bun",
+        "version": "orbit-core 0.2.4",
+        "group": "framework"
+      },
+      {
+        "name": "Elysia",
+        "runtime": "bun",
+        "version": "elysia 1.4.30",
+        "group": "framework"
+      },
+      {
+        "name": "Hono",
+        "runtime": "bun",
+        "version": "hono 4.13.8",
+        "group": "framework"
+      },
+      {
+        "name": "Fastify",
+        "runtime": "node",
+        "version": "fastify 5.12.5",
+        "group": "framework"
+      },
+      {
+        "name": "Express",
+        "runtime": "node",
+        "version": "express 5.2.1",
+        "group": "framework"
+      },
+      {
+        "name": "NestJS Express",
+        "runtime": "node",
+        "version": "nestjs 12.0.4 + express 5.2.1",
+        "group": "framework"
+      },
+      {
+        "name": "NestJS Fastify",
+        "runtime": "node",
+        "version": "nestjs 12.0.4 + fastify 5.12.5",
+        "group": "framework"
+      },
+      {
+        "name": "Raw Bun.serve (fetch)",
+        "runtime": "bun",
+        "version": "Bun.serve fetch handler",
+        "group": "baseline"
+      },
+      {
+        "name": "Raw Bun.serve (routes)",
+        "runtime": "bun",
+        "version": "Bun.serve routes table",
+        "group": "baseline"
+      },
+      {
+        "name": "Raw node:http",
+        "runtime": "node",
+        "version": "node:http + node:sqlite",
+        "group": "baseline"
+      }
+    ],
+    "scenarios": [
+      "hello-world",
+      "json-serialization",
+      "path-params",
+      "query-params",
+      "body-parsing",
+      "db-sqlite",
+      "db-list",
+      "db-insert"
+    ]
+  },
+  "conformance": [
+    {
+      "framework": "Orbit",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    }
+  ],
+  "results": [
+    {
+      "framework": "Orbit",
+      "scenario": "hello-world",
+      "requestsPerSec": 23976,
+      "latencyAvg": 0.06,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 21,
+      "throughput": 3212970.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        23976,
+        21557.34
+      ]
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "json-serialization",
+      "requestsPerSec": 21086,
+      "latencyAvg": 0.09,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 46,
+      "throughput": 9551872,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        20838,
+        21086
+      ]
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "path-params",
+      "requestsPerSec": 17813.34,
+      "latencyAvg": 0.14,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 115,
+      "throughput": 2457685.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        17813.34,
+        16978
+      ]
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "query-params",
+      "requestsPerSec": 14974.67,
+      "latencyAvg": 0.2,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 86,
+      "throughput": 2096213.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        14516,
+        14974.67
+      ]
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "body-parsing",
+      "requestsPerSec": 15286,
+      "latencyAvg": 0.19,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 109,
+      "throughput": 2782208,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        13823.34,
+        15286
+      ]
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 16753.34,
+      "latencyAvg": 0.15,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 89,
+      "throughput": 2881536,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        16568.67,
+        16753.34
+      ]
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-list",
+      "requestsPerSec": 9592,
+      "latencyAvg": 0.48,
+      "latencyP50": 0,
+      "latencyP99": 3,
+      "latencyMax": 18,
+      "throughput": 31973376,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        9235.67,
+        9592
+      ]
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-insert",
+      "requestsPerSec": 11830.67,
+      "latencyAvg": 0.33,
+      "latencyP50": 0,
+      "latencyP99": 3,
+      "latencyMax": 16,
+      "throughput": 2058496,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        11830.67,
+        11710.67
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "hello-world",
+      "requestsPerSec": 21674,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 111,
+      "throughput": 3207168,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        21293.34,
+        21674
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "json-serialization",
+      "requestsPerSec": 21395.34,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 119,
+      "throughput": 9992533.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        21395.34,
+        21123.34
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "path-params",
+      "requestsPerSec": 25338.67,
+      "latencyAvg": 0.05,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 21,
+      "throughput": 3851434.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        23018.67,
+        25338.67
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "query-params",
+      "requestsPerSec": 30397.34,
+      "latencyAvg": 0.04,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 120,
+      "throughput": 4680874.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        30397.34,
+        15212
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "body-parsing",
+      "requestsPerSec": 20463.34,
+      "latencyAvg": 0.11,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 118,
+      "throughput": 4011178.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        20463.34,
+        16233.34
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 22810,
+      "latencyAvg": 0.07,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 77,
+      "throughput": 4242602.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        18604.67,
+        22810
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-list",
+      "requestsPerSec": 11864,
+      "latencyAvg": 0.32,
+      "latencyP50": 0,
+      "latencyP99": 3,
+      "latencyMax": 18,
+      "throughput": 39724373.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        11864,
+        9825
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-insert",
+      "requestsPerSec": 16455.34,
+      "latencyAvg": 0.15,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 52,
+      "throughput": 3109888,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        15868.67,
+        16455.34
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "hello-world",
+      "requestsPerSec": 21694,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 163,
+      "throughput": 2907136,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        21694,
+        21342
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "json-serialization",
+      "requestsPerSec": 21218.67,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 63,
+      "throughput": 9612288,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        21128,
+        21218.67
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "path-params",
+      "requestsPerSec": 24157.34,
+      "latencyAvg": 0.06,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 108,
+      "throughput": 3333120,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        24157.34,
+        23024
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "query-params",
+      "requestsPerSec": 21932.67,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 109,
+      "throughput": 3070634.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        21738.67,
+        21932.67
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "body-parsing",
+      "requestsPerSec": 19863.34,
+      "latencyAvg": 0.1,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 146,
+      "throughput": 3616085.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        19863.34,
+        16552
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 16833.34,
+      "latencyAvg": 0.17,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 85,
+      "throughput": 2895189.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        16833.34,
+        14370
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-list",
+      "requestsPerSec": 12089.34,
+      "latencyAvg": 0.32,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 71,
+      "throughput": 40311466.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        12089.34,
+        11541.34
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-insert",
+      "requestsPerSec": 16020.67,
+      "latencyAvg": 0.17,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 125,
+      "throughput": 2789290.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        16020.67,
+        14422.67
+      ]
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "hello-world",
+      "requestsPerSec": 19820.67,
+      "latencyAvg": 0.09,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 79,
+      "throughput": 3904682.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        18023.34,
+        19820.67
+      ]
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "json-serialization",
+      "requestsPerSec": 12342.67,
+      "latencyAvg": 0.3,
+      "latencyP50": 0,
+      "latencyP99": 3,
+      "latencyMax": 118,
+      "throughput": 6369280,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        12342.67,
+        10481.34
+      ]
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "path-params",
+      "requestsPerSec": 16458,
+      "latencyAvg": 0.15,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 65,
+      "throughput": 3307520,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        15975.34,
+        16458
+      ]
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "query-params",
+      "requestsPerSec": 17048,
+      "latencyAvg": 0.13,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 63,
+      "throughput": 3460437.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        16102.67,
+        17048
+      ]
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "body-parsing",
+      "requestsPerSec": 11468,
+      "latencyAvg": 0.35,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 72,
+      "throughput": 2809856,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        11468,
+        10984
+      ]
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 11090.67,
+      "latencyAvg": 0.39,
+      "latencyP50": 0,
+      "latencyP99": 3,
+      "latencyMax": 115,
+      "throughput": 2606762.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        11090.67,
+        10034.67
+      ]
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "db-list",
+      "requestsPerSec": 4357.34,
+      "latencyAvg": 1.83,
+      "latencyP50": 1,
+      "latencyP99": 7,
+      "latencyMax": 99,
+      "throughput": 14801578.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        4357.34,
+        4176
+      ]
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "db-insert",
+      "requestsPerSec": 7538,
+      "latencyAvg": 0.74,
+      "latencyP50": 0,
+      "latencyP99": 5,
+      "latencyMax": 20,
+      "throughput": 1785941.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        7538,
+        7468
+      ]
+    },
+    {
+      "framework": "Express",
+      "scenario": "hello-world",
+      "requestsPerSec": 6359.34,
+      "latencyAvg": 0.98,
+      "latencyP50": 1,
+      "latencyP99": 6,
+      "latencyMax": 21,
+      "throughput": 1659562.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        6122,
+        6359.34
+      ]
+    },
+    {
+      "framework": "Express",
+      "scenario": "json-serialization",
+      "requestsPerSec": 6097.34,
+      "latencyAvg": 1.07,
+      "latencyP50": 1,
+      "latencyP99": 6,
+      "latencyMax": 80,
+      "throughput": 3542698.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        5972,
+        6097.34
+      ]
+    },
+    {
+      "framework": "Express",
+      "scenario": "path-params",
+      "requestsPerSec": 7818,
+      "latencyAvg": 0.69,
+      "latencyP50": 0,
+      "latencyP99": 4,
+      "latencyMax": 73,
+      "throughput": 2071381.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        6651.34,
+        7818
+      ]
+    },
+    {
+      "framework": "Express",
+      "scenario": "query-params",
+      "requestsPerSec": 6914.67,
+      "latencyAvg": 0.85,
+      "latencyP50": 0,
+      "latencyP99": 5,
+      "latencyMax": 80,
+      "throughput": 1846101.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        6256,
+        6914.67
+      ]
+    },
+    {
+      "framework": "Express",
+      "scenario": "body-parsing",
+      "requestsPerSec": 4533,
+      "latencyAvg": 1.71,
+      "latencyP50": 1,
+      "latencyP99": 8,
+      "latencyMax": 116,
+      "throughput": 1400448,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        4533,
+        4483
+      ]
+    },
+    {
+      "framework": "Express",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 5728,
+      "latencyAvg": 1.2,
+      "latencyP50": 1,
+      "latencyP99": 6,
+      "latencyMax": 147,
+      "throughput": 1712469.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        5475.34,
+        5728
+      ]
+    },
+    {
+      "framework": "Express",
+      "scenario": "db-list",
+      "requestsPerSec": 2685.17,
+      "latencyAvg": 3.21,
+      "latencyP50": 3,
+      "latencyP99": 10,
+      "latencyMax": 72,
+      "throughput": 9295530.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        2672.67,
+        2685.17
+      ]
+    },
+    {
+      "framework": "Express",
+      "scenario": "db-insert",
+      "requestsPerSec": 3834.84,
+      "latencyAvg": 2.13,
+      "latencyP50": 1,
+      "latencyP99": 8,
+      "latencyMax": 63,
+      "throughput": 1153024,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        3834.84,
+        3359.34
+      ]
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "hello-world",
+      "requestsPerSec": 5770,
+      "latencyAvg": 1.17,
+      "latencyP50": 1,
+      "latencyP99": 8,
+      "latencyMax": 99,
+      "throughput": 1505962.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        3307,
+        5770
+      ]
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "json-serialization",
+      "requestsPerSec": 5672.5,
+      "latencyAvg": 1.23,
+      "latencyP50": 1,
+      "latencyP99": 7,
+      "latencyMax": 15,
+      "throughput": 3295232,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        5672.5,
+        4931.17
+      ]
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "path-params",
+      "requestsPerSec": 6962,
+      "latencyAvg": 0.87,
+      "latencyP50": 1,
+      "latencyP99": 4,
+      "latencyMax": 64,
+      "throughput": 1844906.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        6962,
+        6643.34
+      ]
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "query-params",
+      "requestsPerSec": 7063,
+      "latencyAvg": 0.86,
+      "latencyP50": 1,
+      "latencyP99": 5,
+      "latencyMax": 20,
+      "throughput": 1885781.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        6693.67,
+        7063
+      ]
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "body-parsing",
+      "requestsPerSec": 5345.34,
+      "latencyAvg": 1.37,
+      "latencyP50": 1,
+      "latencyP99": 6,
+      "latencyMax": 19,
+      "throughput": 1678506.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        4966,
+        5345.34
+      ]
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 5770.67,
+      "latencyAvg": 1.21,
+      "latencyP50": 1,
+      "latencyP99": 5,
+      "latencyMax": 71,
+      "throughput": 1725269.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        5770.67,
+        5544.67
+      ]
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "db-list",
+      "requestsPerSec": 3366.34,
+      "latencyAvg": 2.46,
+      "latencyP50": 2,
+      "latencyP99": 8,
+      "latencyMax": 89,
+      "throughput": 11651754.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        2686,
+        3366.34
+      ]
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "db-insert",
+      "requestsPerSec": 5062.5,
+      "latencyAvg": 1.5,
+      "latencyP50": 1,
+      "latencyP99": 6,
+      "latencyMax": 20,
+      "throughput": 1549141.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        4233.67,
+        5062.5
+      ]
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "hello-world",
+      "requestsPerSec": 17676,
+      "latencyAvg": 0.12,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 135,
+      "throughput": 3482112,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        17432,
+        17676
+      ]
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "json-serialization",
+      "requestsPerSec": 12888,
+      "latencyAvg": 0.27,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 13,
+      "throughput": 6649856,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        12193.34,
+        12888
+      ]
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "path-params",
+      "requestsPerSec": 15710,
+      "latencyAvg": 0.16,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 17,
+      "throughput": 3157333.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        15290,
+        15710
+      ]
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "query-params",
+      "requestsPerSec": 15476.67,
+      "latencyAvg": 0.15,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 15,
+      "throughput": 3141973.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        15476.67,
+        14160
+      ]
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "body-parsing",
+      "requestsPerSec": 9345.34,
+      "latencyAvg": 0.5,
+      "latencyP50": 0,
+      "latencyP99": 3,
+      "latencyMax": 60,
+      "throughput": 2336426.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        8572,
+        9345.34
+      ]
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 10278.67,
+      "latencyAvg": 0.43,
+      "latencyP50": 0,
+      "latencyP99": 3,
+      "latencyMax": 53,
+      "throughput": 2415274.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        10153.34,
+        10278.67
+      ]
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "db-list",
+      "requestsPerSec": 4633.84,
+      "latencyAvg": 1.7,
+      "latencyP50": 1,
+      "latencyP99": 6,
+      "latencyMax": 78,
+      "throughput": 15736149.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        4282.67,
+        4633.84
+      ]
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "db-insert",
+      "requestsPerSec": 7985,
+      "latencyAvg": 0.66,
+      "latencyP50": 0,
+      "latencyP99": 4,
+      "latencyMax": 11,
+      "throughput": 1932800,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        7499.34,
+        7985
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "hello-world",
+      "requestsPerSec": 22266.67,
+      "latencyAvg": 0.07,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 108,
+      "throughput": 3295232,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        21676.67,
+        22266.67
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "json-serialization",
+      "requestsPerSec": 22682.67,
+      "latencyAvg": 0.07,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 14,
+      "throughput": 10593280,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        21490.67,
+        22682.67
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "path-params",
+      "requestsPerSec": 20530.67,
+      "latencyAvg": 0.09,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 59,
+      "throughput": 3121152,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        20359.34,
+        20530.67
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "query-params",
+      "requestsPerSec": 21019.34,
+      "latencyAvg": 0.09,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 20,
+      "throughput": 3236864,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        19074,
+        21019.34
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "body-parsing",
+      "requestsPerSec": 21421.34,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 13,
+      "throughput": 4198570.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        21421.34,
+        20226
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 17660.67,
+      "latencyAvg": 0.15,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 159,
+      "throughput": 3285077.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        17660.67,
+        16483.34
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "db-list",
+      "requestsPerSec": 11909.34,
+      "latencyAvg": 0.32,
+      "latencyP50": 0,
+      "latencyP99": 3,
+      "latencyMax": 63,
+      "throughput": 39867733.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        11909.34,
+        11145.34
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "db-insert",
+      "requestsPerSec": 17410.67,
+      "latencyAvg": 0.13,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 70,
+      "throughput": 3290794.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        16743.34,
+        17410.67
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "hello-world",
+      "requestsPerSec": 22640,
+      "latencyAvg": 0.07,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 47,
+      "throughput": 3351552,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        22056,
+        22640
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "json-serialization",
+      "requestsPerSec": 21994.67,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 35,
+      "throughput": 10270378.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        21466.67,
+        21994.67
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "path-params",
+      "requestsPerSec": 24093.34,
+      "latencyAvg": 0.06,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 67,
+      "throughput": 3662506.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        21786.67,
+        24093.34
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "query-params",
+      "requestsPerSec": 21164.67,
+      "latencyAvg": 0.09,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 67,
+      "throughput": 3259392,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        21164.67,
+        21027.34
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "body-parsing",
+      "requestsPerSec": 21538.67,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 72,
+      "throughput": 4221952,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        21538.67,
+        21122.67
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 22330.67,
+      "latencyAvg": 0.07,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 14,
+      "throughput": 4153344,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        22330.67,
+        20562
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-list",
+      "requestsPerSec": 13980,
+      "latencyAvg": 0.22,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 40,
+      "throughput": 46803626.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        13980,
+        8327.67
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-insert",
+      "requestsPerSec": 14208,
+      "latencyAvg": 0.23,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 106,
+      "throughput": 2670592,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        14208,
+        12050.67
+      ]
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "hello-world",
+      "requestsPerSec": 11652,
+      "latencyAvg": 0.36,
+      "latencyP50": 0,
+      "latencyP99": 3,
+      "latencyMax": 99,
+      "throughput": 2108928,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        11521,
+        11652
+      ]
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "json-serialization",
+      "requestsPerSec": 10385.34,
+      "latencyAvg": 0.43,
+      "latencyP50": 0,
+      "latencyP99": 3,
+      "latencyMax": 60,
+      "throughput": 5193045.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        9825.67,
+        10385.34
+      ]
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "path-params",
+      "requestsPerSec": 14870.67,
+      "latencyAvg": 0.21,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 23,
+      "throughput": 2751488,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        14870.67,
+        12064
+      ]
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "query-params",
+      "requestsPerSec": 11728,
+      "latencyAvg": 0.34,
+      "latencyP50": 0,
+      "latencyP99": 3,
+      "latencyMax": 64,
+      "throughput": 2192896,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        11728,
+        11414.67
+      ]
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "body-parsing",
+      "requestsPerSec": 8125.34,
+      "latencyAvg": 0.68,
+      "latencyP50": 0,
+      "latencyP99": 4,
+      "latencyMax": 52,
+      "throughput": 1860266.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        7740.34,
+        8125.34
+      ]
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 9438.67,
+      "latencyAvg": 0.53,
+      "latencyP50": 0,
+      "latencyP99": 4,
+      "latencyMax": 76,
+      "throughput": 2066602.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        9088,
+        9438.67
+      ]
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "db-list",
+      "requestsPerSec": 4285.34,
+      "latencyAvg": 1.86,
+      "latencyP50": 1,
+      "latencyP99": 8,
+      "latencyMax": 28,
+      "throughput": 14488234.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        4285.34,
+        4213.5
+      ]
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "db-insert",
+      "requestsPerSec": 12994.67,
+      "latencyAvg": 0.25,
+      "latencyP50": 0,
+      "latencyP99": 2,
+      "latencyMax": 14,
+      "throughput": 2871978.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        12994.67,
+        12796
+      ]
+    }
+  ],
+  "coldStarts": [
+    {
+      "framework": "Orbit",
+      "coldStart": 121,
+      "rssIdle": 20.4,
+      "rssLoaded": 71,
+      "version": "orbit-core 0.2.4"
+    },
+    {
+      "framework": "Elysia",
+      "coldStart": 336,
+      "rssIdle": 31.5,
+      "rssLoaded": 74.5,
+      "version": "elysia 1.4.30"
+    },
+    {
+      "framework": "Hono",
+      "coldStart": 118,
+      "rssIdle": 20,
+      "rssLoaded": 59.1,
+      "version": "hono 4.13.8"
+    },
+    {
+      "framework": "Fastify",
+      "coldStart": 621,
+      "rssIdle": 66.7,
+      "rssLoaded": 100.5,
+      "version": "fastify 5.12.5"
+    },
+    {
+      "framework": "Express",
+      "coldStart": 519,
+      "rssIdle": 58.9,
+      "rssLoaded": 94.9,
+      "version": "express 5.2.1"
+    },
+    {
+      "framework": "NestJS Express",
+      "coldStart": 2054,
+      "rssIdle": 87.6,
+      "rssLoaded": 124.7,
+      "version": "nestjs 12.0.4 + express 5.2.1"
+    },
+    {
+      "framework": "NestJS Fastify",
+      "coldStart": 1730,
+      "rssIdle": 99.2,
+      "rssLoaded": 177.7,
+      "version": "nestjs 12.0.4 + fastify 5.12.5"
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "coldStart": 322,
+      "rssIdle": 13.2,
+      "rssLoaded": 50.2,
+      "version": "Bun.serve fetch handler"
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "coldStart": 105,
+      "rssIdle": 13.3,
+      "rssLoaded": 51.6,
+      "version": "Bun.serve routes table"
+    },
+    {
+      "framework": "Raw node:http",
+      "coldStart": 219,
+      "rssIdle": 53.2,
+      "rssLoaded": 105.2,
+      "version": "node:http + node:sqlite"
+    }
+  ]
+}

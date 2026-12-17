@@ -27,28 +27,30 @@ for (let i = 1;i <= 100; i++) {
 var getUserStmt = db.prepare("SELECT * FROM users WHERE id = ?");
 var listUsersStmt = db.prepare("SELECT id, name, email, age FROM users LIMIT 50");
 var insertUserStmt = db.prepare("INSERT INTO users (name, email, age) VALUES (?, ?, ?)");
-var JSON_PAYLOAD = {
-  id: 1,
-  name: "John Doe",
-  email: "john@example.com",
-  age: 30,
-  address: {
-    street: "123 Main St",
-    city: "New York",
-    country: "USA",
-    zip: "10001"
-  },
-  tags: ["developer", "typescript", "bun"],
-  createdAt: new Date().toISOString(),
-  metadata: {
-    lastLogin: new Date().toISOString(),
-    loginCount: 42,
-    preferences: {
-      theme: "dark",
-      notifications: true
+function makeJsonPayload() {
+  return {
+    id: 1,
+    name: "John Doe",
+    email: "john@example.com",
+    age: 30,
+    address: {
+      street: "123 Main St",
+      city: "New York",
+      country: "USA",
+      zip: "10001"
+    },
+    tags: ["developer", "typescript", "bun"],
+    createdAt: new Date().toISOString(),
+    metadata: {
+      lastLogin: new Date().toISOString(),
+      loginCount: 42,
+      preferences: {
+        theme: "dark",
+        notifications: true
+      }
     }
-  }
-};
+  };
+}
 
 class BenchController {
   hello() {
@@ -58,7 +60,7 @@ class BenchController {
     return { status: "ok" };
   }
   json() {
-    return JSON_PAYLOAD;
+    return makeJsonPayload();
   }
   getUser(id) {
     return { id, name: "User " + id };
@@ -163,5 +165,6 @@ AppModule = __legacyDecorateClassTS([
   Module({ controllers: [BenchController] })
 ], AppModule);
 var app = await NestFactory.create(AppModule, { logger: false });
-await app.listen(3006);
-console.log("NestJS (Express) server running on port 3006");
+var port = Number(process.env.PORT || 3006);
+await app.listen(port);
+console.log(`NestJS (Express) server running on port ${port}`);

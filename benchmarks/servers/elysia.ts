@@ -50,7 +50,6 @@ const app = new Elysia()
     return { id: Number(info.lastInsertRowid), name, email, age };
   })
   .get('/db/users/:id', ({ params }) => getUserStmt.get(Number(params.id)))
-  .listen(3002);
+  .listen(Number(process.env.PORT || 3002));
 
-console.log('Elysia server running on port 3002');
-
+console.log(`Elysia server running on port ${process.env.PORT || 3002}`);

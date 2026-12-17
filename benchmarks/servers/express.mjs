@@ -80,6 +80,7 @@ app.get('/db/users/:id', (req, res) => {
   res.json(getUserStmt.get(Number(req.params.id)));
 });
 
-app.listen(3005, () => {
-  console.log('Express server running on port 3005');
+const port = Number(process.env.PORT || 3005);
+app.listen(port, () => {
+  console.log(`Express server running on port ${port}`);
 });

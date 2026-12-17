@@ -69,9 +69,10 @@ app.post('/db/users', async (c) => {
 });
 app.get('/db/users/:id', (c) => c.json(getUserStmt.get(Number(c.req.param('id')))));
 
+const port = Number(process.env.PORT || 3003);
 export default {
-  port: 3003,
+  port,
   fetch: app.fetch,
 };
 
-console.log('Hono server running on port 3003');
+console.log(`Hono server running on port ${port}`);

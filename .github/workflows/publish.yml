@@ -22,10 +22,25 @@ jobs:
       - run: bun install
       - run: bun run build
       - run: bun run build:types
-      - run: bunx changeset version || echo "no pending changesets"
+      # Version from the pending changesets. A failure used to be swallowed by `|| echo`,
+      # which silently turned a broken release into a green run that published nothing.
+      - name: Version the package from the pending changesets
+        run: |
+          bunx changeset version
+          node -p "'version after changeset version: ' + require('./package.json').version"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Commit the version bump and consumed changesets back, otherwise the next push
+      # bumps the same version again and the publish collides with npm.
+      - name: Commit the release back to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(release): version packages" || echo "nothing to commit"
+          git push
       # Trusted publishing: authenticated via OIDC claims — no NPM_TOKEN needed
-      - run: bunx changeset publish
+      - name: Publish to npm
+        run: bunx changeset publish
         env:
           NPM_CONFIG_PROVENANCE: true
