@@ -1,6 +1,6 @@
 {
   "name": "@galaxy-stack/orbit-cli",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "Orbit CLI - scaffolding and code generation for the Orbit framework",
   "type": "module",
   "bin": {
