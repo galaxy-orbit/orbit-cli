@@ -1,12 +1,23 @@
 # @galaxy-stack/orbit-cli
 
+## 0.1.14
+
+### Patch Changes
+
+- 2a5732d: - `orbit migrate` now splits `@nestjs/common` imports: route/DI decorators are imported from `@galaxy-stack/orbit-core`, parameter/method decorators, `Catch` and exceptions from `@galaxy-stack/orbit-common` (importing `Controller`/`Get` from `orbit-common` fails at runtime). TypeORM/Mongoose/Sequelize imports are no longer rewritten to non-existent `orbit-database` exports; they stay as manual-review warnings. `package.json` is left untouched when a project has no NestJS dependencies, `@nestjs/typeorm` is kept for manual migration, `reflect-metadata` is preserved and the file is written with a trailing newline. `migrate imports` uses the same split and `findTypeScriptFiles` tolerates unreadable directories/symlink loops.
+  - `orbit generate` consolidates the three resource generators, validates schematics/names before touching the filesystem, fixes import placement in `*.module.ts` (multi-line imports, existing bindings) and creates a missing `imports`/`controllers`/`providers`/`exports` array on minimal `@Module({...})` classes such as the one `orbit new` writes. It stops overwriting existing files in multi-file resources. `resolver` now also emits the service, entity and input files it imports, uses the exported `ID` scalar and bare `@InputType()` class names, and relies on resolver constructor injection from the DI container; resolver specs stub the injected service. Generated `.spec.ts` files build controllers with a stub service, and the `filter` template is a `@Catch()` catch-all that tests `instanceof HttpException` and returns `undefined` for other errors (orbit-core 0.3.0 matches `@Catch(T)` via `instanceof`; the shape also works on 0.2.4 and earlier, which ignored `@Catch` metadata). `--dry-run` now prints the full plan before any write.
+  - `orbit migrate` rewrites `AuthGuard('jwt')` to the DI-provided `JwtAuthGuard` from `@galaxy-stack/orbit-auth` (renaming an unused `AuthGuard` import) and warns to configure `AuthModule.forRoot({ jwt: { secret } })`; JWT rejections now map to 401/403 through the core pipeline. `@InputType()`/`ID` templates target the published orbit-graphql 0.1.16 surface.
+  - `orbit new` validates project names, passes `--skip-install` through consistently, reports install failures without failing the scaffold, and registers SIGINT/SIGTERM shutdown in the microservice template.
+  - `orbit build`, `orbit dev` and `orbit test` no longer call `process.exit()` (exit codes propagate via `process.exitCode`), drain build pipes, and report child failures with a non-zero exit code.
+  - Add `LICENSE` (MIT) to the published package and ship `tsconfig.build.json` so `build:types` emits only source declarations.
+
 ## 0.1.13
 
 - `orbit new` resolves the newest published Orbit package versions from the npm
   registry (dist-tag latest) with an offline fallback, instead of hardcoding a
   stale range (`^0.1.0` resolved to `orbit-core@0.1.12`, which shipped no `.d.ts`).
 - `build:types` emits declarations into `dist/` (`tsc --emitDeclarationOnly
-  --declaration --outDir dist`). The previous `bash ../../scripts/build-types.sh cli`
+--declaration --outDir dist`). The previous `bash ../../scripts/build-types.sh cli`
   path did not exist and exited 127, so npm shipped no types. The publish
   workflow now runs `build:types` before publishing.
 
@@ -19,7 +30,6 @@ single source of truth for the package. Content matches the npm-published
 hardcoded macOS path) synced from monorepo commit d52d16e.
 
 ## 0.1.6
-
 
 First release from the standalone `orbit-cli` repository.
 
