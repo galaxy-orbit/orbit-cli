@@ -200,14 +200,14 @@ describe('generateCommand — single-file schematics', () => {
     try {
       await generateCommand('bogus', 'x', { path: dir, skipImport: true });
       expect(process.exitCode as number | undefined).toBe(1);
-      process.exitCode = undefined;
+      process.exitCode = 0;
       await generateCommand('service', '---', { path: dir, skipImport: true });
       expect(process.exitCode as number | undefined).toBe(1);
       expect(existsSync(join(dir, 'x'))).toBe(false);
     } finally {
       console.log = silent;
       console.error = err;
-      process.exitCode = prevExit;
+      process.exitCode = prevExit ?? 0;
     }
   });
 
@@ -335,7 +335,7 @@ describe('newProjectCommand — edge cases and offline fallbacks', () => {
     } finally {
       console.log = silent;
       console.error = err;
-      process.exitCode = prevExit;
+      process.exitCode = prevExit ?? 0;
     }
   });
 
@@ -357,7 +357,7 @@ describe('newProjectCommand — edge cases and offline fallbacks', () => {
     } finally {
       console.log = silent;
       console.error = err;
-      process.exitCode = prevExit;
+      process.exitCode = prevExit ?? 0;
     }
   });
 
@@ -375,7 +375,7 @@ describe('newProjectCommand — edge cases and offline fallbacks', () => {
     } finally {
       console.log = silent;
       console.error = err;
-      process.exitCode = prevExit;
+      process.exitCode = prevExit ?? 0;
     }
   });
 

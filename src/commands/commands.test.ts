@@ -104,7 +104,7 @@ describe('build command', () => {
     }
     expect(process.exitCode).toBe(1);
     expect(captured.errors.join('\n')).toContain('Syntax error in main.ts');
-    process.exitCode = prevExitCode;
+    process.exitCode = prevExitCode ?? 0;
   });
 
   test('handles spawn throwing', async () => {
@@ -124,7 +124,7 @@ describe('build command', () => {
     }
     expect(process.exitCode).toBe(1);
     expect(captured.errors.join('\n')).toContain('spawn ENOENT');
-    process.exitCode = prevExitCode;
+    process.exitCode = prevExitCode ?? 0;
   });
 });
 
@@ -211,7 +211,7 @@ describe('dev command', () => {
       process.chdir(prev);
     }
     expect(process.exitCode).toBe(3);
-    process.exitCode = prevExitCode;
+    process.exitCode = prevExitCode ?? 0;
   });
 });
 

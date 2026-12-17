@@ -79,8 +79,16 @@ describe('generateCommand (real filesystem)', () => {
   });
 
   test('unknown schematic fails gracefully', async () => {
-    await generateCommand('not-a-schematic', 'x', { path: tmpDir, skipImport: true });
-    expect(true).toBe(true); // no throw
+    const prevExit = process.exitCode;
+    const prevError = console.error;
+    console.error = () => {};
+    try {
+      await generateCommand('not-a-schematic', 'x', { path: tmpDir, skipImport: true });
+      expect(process.exitCode).toBe(1);
+    } finally {
+      console.error = prevError;
+      process.exitCode = prevExit ?? 0;
+    }
   });
 
   test('resource generates controller + service + module files', async () => {
