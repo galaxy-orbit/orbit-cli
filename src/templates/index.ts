@@ -139,6 +139,9 @@ import { Create${className}Input, Update${className}Input } from './${name}.inpu
 // as a DI provider, so constructor injection resolves ${className}Service from the
 // module graph (orbit-graphql 0.1.16+). Mount the GraphQLHandler from main.ts —
 // GraphQLModule builds the schema but does not attach HTTP routing.
+// On orbit-graphql 0.1.17+ guards/interceptors run for every resolver field: add
+// @UseGuards(JwtAuthGuard) / @Throttle(20, 60) on the class or a method, or register
+// { provide: APP_GUARD, useExisting: JwtAuthGuard } in AppModule.
 @Resolver(() => ${className})
 export class ${className}Resolver {
   constructor(private readonly ${camelName}Service: ${className}Service) {}
