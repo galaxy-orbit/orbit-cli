@@ -377,6 +377,30 @@ export async function analyzeProject(projectPath: string): Promise<boolean> {
     if (content.includes('PassportStrategy')) {
       issues.push(`${rel}: PassportStrategy - migrate to orbit-auth AuthGuard`);
     }
+    if (content.includes('setGlobalPrefix')) {
+      issues.push(`${rel}: setGlobalPrefix - mount routes under a controller path instead`);
+    }
+    if (/\bCqrsModule\b/.test(content)) {
+      issues.push(
+        `${rel}: CqrsModule - use CqrsModule.forRoot() to register handlers, and keep saga providers singleton`,
+      );
+    }
+    if (
+      content.includes('@nestjs/cqrs') &&
+      /(class\s+[A-Za-z0-9_]*(Command|Query)\b|\b(Command|Query)\s*<)/.test(content)
+    ) {
+      issues.push(
+        `${rel}: @nestjs/cqrs Command/Query classes - use plain classes implementing ICommand/IQuery`,
+      );
+    }
+    if (/\b(DeepPartialType|DeepPartial|AsyncContext|Publishable|WithAggregateRoot)\b/.test(content)) {
+      issues.push(`${rel}: NestJS-only CQRS/Swagger helper (DeepPartial, AsyncContext, Publishable, ...) - no Orbit equivalent`);
+    }
+    if (content.includes('@nestjs/swagger') && /\b(PartialType|PickType|OmitType|IntersectionType)\b/.test(content)) {
+      issues.push(
+        `${rel}: Swagger mapped-type helpers - import from @galaxy-stack/orbit-mapped-types`,
+      );
+    }
   }
 
   if (issues.length > 0) {

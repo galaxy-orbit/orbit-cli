@@ -94,6 +94,13 @@ describe('migrate templates', () => {
     expect(mainTsTemplate).not.toContain('BunFactory');
   });
 
+  test('mainTsTemplate hints API versioning without enabling it', () => {
+    expect(mainTsTemplate).toContain('// app.enableVersioning();');
+    expect(mainTsTemplate).toContain('VersioningType');
+    // The hint must stay commented: versioning is opt-in.
+    expect(mainTsTemplate).not.toMatch(/^\s*app\.enableVersioning\(\)/m);
+  });
+
   test('appModuleTemplate declares AppModule with orbit-core Module', () => {
     expect(appModuleTemplate).toContain("@galaxy-stack/orbit-core");
     expect(appModuleTemplate).toContain('export class AppModule');
@@ -131,4 +138,39 @@ describe('migrate templates', () => {
     expect(full).toContain('Passport');
     expect(full).toContain('Bun.password');
   });
+
+  test('TypeORM guide teaches @InjectRepository constructor DI and forFeature', () => {
+    const guide = generateMigrationGuide({
+      hasTypeOrm: true, hasMongoose: false, hasPassport: false,
+      hasBcrypt: false, hasClassValidator: false,
+    });
+    expect(guide).toContain('constructor(@InjectRepository(User) private readonly userRepository: Repository<User>)');
+    expect(guide).toContain('DatabaseModule.forFeature([User], new Map([[User, usersTable]]))');
+    expect(guide).toContain('getRepositoryToken(User)');
+    expect(guide).toContain('dataSource.registerTable(User, usersTable)');
+    // The old DATA_SOURCE-only example must no longer be presented as the primary path.
+    expect(guide).not.toContain('// After (Drizzle)\n   @Inject(DATA_SOURCE)');
+  });
+});
+
+describe('newProjectCommand — generated docs for versioning', () => {
+  test('api scaffold comments the enableVersioning hint and documents versioning in its README', async () => {
+    const root = tmpRoot();
+    const projectDir = join(root, 'versioned-app');
+    await newProjectCommand('versioned-app', {
+      directory: projectDir,
+      skipInstall: true,
+      orbitVersions: { core: '^0.3.2', common: '^0.2.1' },
+    });
+    const mainTs = readFileSync(join(projectDir, 'src/main.ts'), 'utf-8');
+    expect(mainTs).toContain('// app.enableVersioning();');
+    expect(mainTs).not.toMatch(/^\s*app\.enableVersioning\(\)/m);
+    expect(mainTs).toContain('process.env.PORT ?? 3000');
+    const readme = readFileSync(join(projectDir, 'README.md'), 'utf-8');
+    expect(readme).toContain('## API Versioning');
+    expect(readme).toContain("@Controller({ version: '1' })");
+    expect(readme).toContain("@Version('1')");
+    expect(readme).toContain('VersioningType');
+    expect(readme).toContain('orbit-core 0.3.2+');
+  }, 30000);
 });

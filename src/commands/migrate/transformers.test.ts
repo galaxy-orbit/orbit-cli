@@ -92,6 +92,115 @@ describe('transformImports', () => {
     );
     expect(code).toContain(`from '@nestjs/common-extra'`);
   });
+
+  test('routes API versioning symbols from @nestjs/common to orbit-core', () => {
+    const { code } = transformImports(
+      `import { Controller, Version, VERSION_NEUTRAL, VersioningType, VersioningOptions, Body } from '@nestjs/common';`,
+    );
+    expect(code).toContain(
+      "import { Controller, Version, VERSION_NEUTRAL, VersioningType, VersioningOptions } from '@galaxy-stack/orbit-core';",
+    );
+    expect(code).toContain("import { Body } from '@galaxy-stack/orbit-common';");
+  });
+
+  test('maps @nestjs/cqrs and keeps supported symbols', () => {
+    const { code, changes, warnings } = transformImports(
+      `import { CqrsModule, CommandBus, QueryBus, EventBus, Saga, ofType, AggregateRoot, EventPublisher, type ICommand, type IQuery, type IEvent, type ISaga } from '@nestjs/cqrs';`,
+    );
+    expect(code).toContain(
+      "import { CqrsModule, CommandBus, QueryBus, EventBus, Saga, ofType, AggregateRoot, EventPublisher, type ICommand, type IQuery, type IEvent, type ISaga } from '@galaxy-stack/orbit-cqrs';",
+    );
+    expect(code).not.toContain('@nestjs/cqrs');
+    expect(changes).toContain('Import: @nestjs/cqrs → @galaxy-stack/orbit-cqrs');
+    expect(warnings).toHaveLength(0);
+  });
+
+  test('drops CQRS symbols with no Orbit equivalent and explains each one', () => {
+    const { code, warnings, changes } = transformImports(
+      `import { CommandBus, Command, Query, Publishable, WithAggregateRoot, InvalidEventsHandlerException, AsyncContext } from '@nestjs/cqrs';`,
+    );
+    expect(code).toContain("import { CommandBus } from '@galaxy-stack/orbit-cqrs';");
+    // Dropped symbols appear only in the explanatory comment, not in the import.
+    expect(code.split('\n')[0]).not.toContain('Command,');
+    expect(code.split('\n')[0]).not.toContain('Publishable');
+    expect(code).toContain(
+      '// Dropped unsupported @nestjs/cqrs symbols: Command, Query, Publishable, WithAggregateRoot, InvalidEventsHandlerException, AsyncContext (see migration warnings)',
+    );
+    expect(changes).toContain('Import: dropped unsupported @nestjs/cqrs symbols (Command, Query, Publishable, WithAggregateRoot, InvalidEventsHandlerException, AsyncContext)');
+    for (const name of ['Command', 'Query', 'Publishable', 'WithAggregateRoot', 'InvalidEventsHandlerException', 'AsyncContext']) {
+      expect(warnings.some(w => w.includes(`@nestjs/cqrs: ${name} is not exported by @galaxy-stack/orbit-cqrs`))).toBe(true);
+    }
+    expect(warnings.some(w => w.includes('ICommand'))).toBe(true);
+    expect(warnings.some(w => w.includes('AggregateRoot'))).toBe(true);
+  });
+
+  test('drops a whole @nestjs/cqrs import when no symbol exists in Orbit', () => {
+    const { code, warnings, changes } = transformImports(
+      `import { Command, Query } from '@nestjs/cqrs';`,
+    );
+    expect(code).toBe('// Removed unsupported @nestjs/cqrs symbols: Command, Query — see migration warnings');
+    expect(warnings).toHaveLength(2);
+    expect(changes).toContain('Import: dropped unsupported @nestjs/cqrs symbols (Command, Query)');
+  });
+
+  test('warns that CqrsModuleOptions has a different shape but keeps the import', () => {
+    const { code, warnings } = transformImports(
+      `import { CqrsModule, CqrsModuleOptions } from '@nestjs/cqrs';`,
+    );
+    expect(code).toContain("import { CqrsModule, CqrsModuleOptions } from '@galaxy-stack/orbit-cqrs';");
+    expect(warnings.some(w => w.includes('different shape') && w.includes('rethrowUnhandled'))).toBe(true);
+  });
+
+  test('maps namespace imports and warns that not every symbol exists', () => {
+    const { code, changes, warnings } = transformImports(
+      `import * as cqrs from '@nestjs/cqrs';`,
+    );
+    expect(code).toBe("import * as cqrs from '@galaxy-stack/orbit-cqrs';");
+    expect(changes).toContain('Import: @nestjs/cqrs → @galaxy-stack/orbit-cqrs');
+    expect(warnings.some(w => w.includes('namespace import mapped'))).toBe(true);
+  });
+
+  test('maps @nestjs/mapped-types and drops class-validator helpers', () => {
+    const { code, warnings, changes } = transformImports(
+      `import { PartialType, PickType, OmitType, IntersectionType, applyIsOptionalDecorator, inheritValidationMetadata } from '@nestjs/mapped-types';`,
+    );
+    expect(code).toContain(
+      "import { PartialType, PickType, OmitType, IntersectionType } from '@galaxy-stack/orbit-mapped-types';",
+    );
+    expect(code.split('\n')[0]).not.toContain('applyIsOptionalDecorator');
+    expect(warnings.some(w => w.includes('@nestjs/mapped-types: applyIsOptionalDecorator'))).toBe(true);
+    expect(warnings.some(w => w.includes('@nestjs/mapped-types: inheritValidationMetadata'))).toBe(true);
+    expect(changes.some(c => c.includes('dropped unsupported @nestjs/mapped-types symbols'))).toBe(true);
+  });
+
+  test('splits Swagger mapped-type helpers out of @nestjs/swagger', () => {
+    const { code, changes, warnings } = transformImports(
+      `import { ApiTags, ApiProperty, ApiExtraModels, PartialType, PickType, OmitType, IntersectionType } from '@nestjs/swagger';`,
+    );
+    expect(code).toContain("import { ApiTags, ApiProperty } from '@galaxy-stack/orbit-swagger';");
+    expect(code).toContain("import { PartialType, PickType, OmitType, IntersectionType } from '@galaxy-stack/orbit-mapped-types';");
+    expect(changes).toContain('Import: @nestjs/swagger → @galaxy-stack/orbit-swagger + @galaxy-stack/orbit-mapped-types (split)');
+    expect(warnings.some(w => w.includes('@nestjs/swagger: ApiExtraModels is not exported'))).toBe(true);
+    expect(warnings.some(w => w.includes('extraModels'))).toBe(true);
+  });
+
+  test('warns about Swagger helpers with no Orbit equivalent (DeepPartialType, getSchemaPath)', () => {
+    const { code, warnings } = transformImports(
+      `import { DeepPartialType, DeepPartial, getSchemaPath, ApiHideProperty } from '@nestjs/swagger';`,
+    );
+    expect(code).toBe('// Removed unsupported @nestjs/swagger symbols: DeepPartialType, DeepPartial, getSchemaPath, ApiHideProperty — see migration warnings');
+    expect(warnings.some(w => w.includes('DeepPartialType') && w.includes('no Orbit equivalent'))).toBe(true);
+    expect(warnings.some(w => w.includes('getSchemaPath'))).toBe(true);
+    expect(warnings.some(w => w.includes('ApiHideProperty') && w.includes('OmitType'))).toBe(true);
+  });
+
+  test('keeps Swagger-only imports mapped when no mapped-type helper is present', () => {
+    const { code, warnings } = transformImports(
+      `import { ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';`,
+    );
+    expect(code).toBe("import { ApiOperation, ApiResponse, ApiBearerAuth } from '@galaxy-stack/orbit-swagger';");
+    expect(warnings).toHaveLength(0);
+  });
 });
 
 describe('transformFactoryMethods', () => {
@@ -133,6 +242,11 @@ describe('transformFactoryMethods', () => {
     expect(code).toContain('OrbitFactory.create(AppModule)');
     expect(code).not.toContain('<NestExpressApplication>');
     expect(changes).toContain('Removed type argument from OrbitFactory.create');
+  });
+
+  test('warns that setGlobalPrefix has no Orbit equivalent', () => {
+    const { warnings } = transformFactoryMethods(`app.setGlobalPrefix('api');`);
+    expect(warnings.some(w => w.includes('setGlobalPrefix') && w.includes("@Controller('api/users')"))).toBe(true);
   });
 
   test('idempotent on already-migrated code', () => {
@@ -185,6 +299,24 @@ describe('transformTypeOrmToDb', () => {
     const { warnings } = transformTypeOrmToDb(`constructor(@InjectRepository(User) repo: Repository<User>) {}`);
     expect(warnings.some(w => w.includes('@Inject(DATA_SOURCE)'))).toBe(true);
     expect(warnings.some(w => w.includes('replace with @InjectDatabase'))).toBe(false);
+  });
+
+  test('leads the @InjectRepository warning with constructor DI and forFeature (orbit-database 0.1.13+)', () => {
+    const { warnings } = transformTypeOrmToDb(`constructor(@InjectRepository(User) repo: Repository<User>) {}`);
+    const warning = warnings.find(w => w.includes('@InjectRepository'))!;
+    expect(warning).toContain('constructor-parameter decorator');
+    expect(warning).toContain('DatabaseModule.forFeature([Entity], tableMap)');
+    expect(warning).toContain('getRepositoryToken(Entity)');
+    expect(warning).toContain('Property-decorated @InjectRepository records metadata only');
+    expect(warning.indexOf('constructor-parameter decorator')).toBeLessThan(warning.indexOf('Manual alternative'));
+  });
+
+  test('leads the getRepository warning with @InjectRepository constructor DI', () => {
+    const { warnings } = transformTypeOrmToDb(`getRepository(User)`);
+    const warning = warnings.find(w => w.includes('getRepository usage'))!;
+    expect(warning).toContain('prefer @InjectRepository(Entity) constructor DI');
+    expect(warning).toContain('DatabaseModule.forFeature([Entity], tableMap)');
+    expect(warning).toContain('DrizzleRepository');
   });
 });
 

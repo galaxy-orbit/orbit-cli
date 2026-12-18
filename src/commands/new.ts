@@ -288,6 +288,12 @@ async function bootstrap() {
     logger: true,
   });
 
+  // API versioning (orbit-core 0.3.2+) is opt-in. Uncomment for URI versioning
+  // (/v1/...), then set @Controller({ version: '1' }) or @Version('1') on routes.
+  // For header/media/custom versioning import VersioningType from orbit-core:
+  // app.enableVersioning({ type: VersioningType.HEADER, header: 'X-API-Version' });
+  // app.enableVersioning();
+
   await app.listen();
 }
 
@@ -478,6 +484,14 @@ Handlers are declared with \`@MessagePattern\` / \`@EventPattern\` in \`src/app.
         : `## HTTP API
 
 \`GET /\` returns a JSON greeting from \`AppController\`.
+
+## API Versioning
+
+Versioning is opt-in (orbit-core 0.3.2+). Uncomment \`app.enableVersioning()\` in
+\`src/main.ts\` for URI versioning (\`/v1/...\`, prefix \`v\` by default), then annotate
+routes with \`@Controller({ version: '1' })\` or \`@Version('1')\`. Header, media-type
+and custom extractors are available through \`VersioningType\` from
+\`@galaxy-stack/orbit-core\`.
 `;
 
   return `# ${name}

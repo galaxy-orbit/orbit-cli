@@ -9,6 +9,11 @@ async function bootstrap() {
   // app.enableCors();
   
   // Global prefix belongs on the controller, e.g. @Controller('api/users');
+
+  // API versioning (orbit-core 0.3.2+) is opt-in; uncomment for URI versioning
+  // (/v1/...), then set @Controller({ version: '1' }) or @Version('1').
+  // Import VersioningType from orbit-core for header/media/custom versioning:
+  // app.enableVersioning();
   
   const port = process.env.PORT || 3000;
   await app.listen(port);
@@ -104,16 +109,30 @@ Your project uses TypeORM. Orbit recommends Drizzle ORM for better TypeScript su
 
 2. Create schema files using Drizzle syntax instead of TypeORM entities.
 
-3. Replace repository patterns:
+3. Register entities with \`DatabaseModule.forFeature([User], tableMap)\` (the
+   second argument maps each entity class to its Drizzle table), then replace
+   repository patterns. \`@InjectRepository(Entity)\` from
+   \`@galaxy-stack/orbit-database\` 0.1.13+ is a **constructor-parameter** decorator,
+   so the TypeORM repository constructor keeps its shape:
    \`\`\`typescript
    // Before (TypeORM)
    @InjectRepository(User)
    private userRepository: Repository<User>
 
-   // After (Drizzle)
-   @Inject(DATA_SOURCE)
-   private dataSource: BunDataSource
+   // After (Drizzle — @galaxy-stack/orbit-database 0.1.13+)
+   import { InjectRepository, Repository } from '@galaxy-stack/orbit-database';
+
+   constructor(@InjectRepository(User) private readonly userRepository: Repository<User>) {}
+
+   // Module: DatabaseModule.forFeature([User], new Map([[User, usersTable]]))
    \`\`\`
+
+   \`forFeature\` registers the Drizzle table and provides \`REPOSITORY_<Entity>\` (the
+   token \`getRepositoryToken(User)\` returns). Property-decorated
+   \`@InjectRepository\` only records metadata and does not inject — use
+   \`@Inject(getRepositoryToken(User))\` for a property. Manual alternative: inject
+   \`@Inject(DATA_SOURCE)\`, call \`dataSource.registerTable(User, usersTable)\` and
+   then \`dataSource.getRepository(User)\`.
 
 `;
   }

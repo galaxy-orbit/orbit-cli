@@ -176,8 +176,8 @@ describe('migratePackageJson', () => {
     expect(pkg.dependencies['@nestjs/platform-express']).toBeUndefined();
     // TypeORM has no drop-in Orbit export: the dependency is kept for manual review.
     expect(pkg.dependencies['@nestjs/typeorm']).toBe('^10.0.0');
-    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.3.1');
-    expect(pkg.dependencies['@galaxy-stack/orbit-common']).toBe('^0.2.0');
+    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.3.2');
+    expect(pkg.dependencies['@galaxy-stack/orbit-common']).toBe('^0.2.1');
     expect(pkg.dependencies['@galaxy-stack/orbit-platform-bun']).toBe('latest');
     expect(pkg.dependencies['@galaxy-stack/orbit-auth']).toBe('latest');
     expect(pkg.dependencies['@nestjs/jwt']).toBeUndefined();
@@ -219,6 +219,33 @@ describe('migratePackageJson', () => {
     writeFileSync(pkgPath, '{not json');
     expect(migratePackageJson(pkgPath)).toBe(false);
   });
+
+  test('maps CQRS, mapped-types and Swagger packages to their Orbit equivalents', () => {
+    const dir = tmp();
+    const pkgPath = join(dir, 'package.json');
+    writeFileSync(pkgPath, JSON.stringify({
+      name: 'cqrs-app',
+      dependencies: {
+        '@nestjs/common': '^11.0.0',
+        '@nestjs/core': '^11.0.0',
+        '@nestjs/cqrs': '^11.0.0',
+        '@nestjs/mapped-types': '^2.0.5',
+        '@nestjs/swagger': '^11.0.0',
+      },
+    }, null, 2));
+
+    expect(migratePackageJson(pkgPath)).toBe(true);
+    const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'));
+    expect(pkg.dependencies['@nestjs/cqrs']).toBeUndefined();
+    expect(pkg.dependencies['@nestjs/mapped-types']).toBeUndefined();
+    expect(pkg.dependencies['@nestjs/swagger']).toBeUndefined();
+    expect(pkg.dependencies['@galaxy-stack/orbit-cqrs']).toBe('latest');
+    expect(pkg.dependencies['@galaxy-stack/orbit-mapped-types']).toBe('latest');
+    expect(pkg.dependencies['@galaxy-stack/orbit-swagger']).toBe('latest');
+    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.3.2');
+    expect(pkg.dependencies['@galaxy-stack/orbit-common']).toBe('^0.2.1');
+    expect(migratePackageJson(pkgPath)).toBe(false);
+  });
 });
 
 describe('migrateMainTs', () => {
@@ -255,7 +282,7 @@ describe('runMigration', () => {
     expect(report!.summary.warnings).toBeGreaterThan(0);
 
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf-8'));
-    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.3.1');
+    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.3.2');
     expect(readFileSync(join(dir, 'src', 'main.ts'), 'utf-8')).toContain('OrbitFactory.create');
     expect(readFileSync(join(dir, 'src', 'main.ts'), 'utf-8')).not.toContain('NestFactory');
   });
@@ -354,6 +381,45 @@ describe('analyzeProject', () => {
     expect(out).toContain('bcrypt');
     expect(out).toContain('class-validator');
     expect(out).toContain('PassportStrategy');
+    expect(out).toContain('Medium');
+  });
+
+  test('flags CQRS, Swagger mapped types, setGlobalPrefix and NestJS-only helpers for review', async () => {
+    const dir = tmp();
+    mkdirSync(join(dir, 'src'), { recursive: true });
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({
+      name: 'advanced',
+      dependencies: { '@nestjs/cqrs': '^11.0.0', '@nestjs/swagger': '^11.0.0' },
+    }));
+    writeFileSync(join(dir, 'src', 'main.ts'), "app.setGlobalPrefix('api');\n");
+    writeFileSync(join(dir, 'src', 'heroes.saga.ts'), [
+      "import { Saga, ofType, CqrsModule } from '@nestjs/cqrs';",
+      'export class HeroesSaga {}',
+      'export class CreateHeroCommand {}',
+      'export class GetHeroQuery {}',
+    ].join('\n'));
+    writeFileSync(join(dir, 'src', 'update-hero.dto.ts'), [
+      "import { PartialType } from '@nestjs/swagger';",
+      "import { DeepPartialType } from '@nestjs/swagger';",
+      'export class UpdateHeroDto extends PartialType(CreateHeroDto) {}',
+    ].join('\n'));
+
+    const logs: string[] = [];
+    const log = console.log;
+    console.log = (...args: unknown[]) => { logs.push(args.map(String).join(' ')); };
+    try {
+      await analyzeProject(dir);
+    } finally {
+      console.log = log;
+    }
+    const out = logs.join('\n');
+    expect(out).toContain('setGlobalPrefix - mount routes under a controller path instead');
+    expect(out).toContain('CqrsModule - use CqrsModule.forRoot()');
+    expect(out).toContain('@nestjs/cqrs Command/Query classes');
+    expect(out).toContain('NestJS-only CQRS/Swagger helper');
+    expect(out).toContain('Swagger mapped-type helpers - import from @galaxy-stack/orbit-mapped-types');
+    expect(out).toContain('@nestjs/cqrs → @galaxy-stack/orbit-cqrs');
+    expect(out).toContain('@nestjs/swagger → @galaxy-stack/orbit-swagger');
     expect(out).toContain('Medium');
   });
 

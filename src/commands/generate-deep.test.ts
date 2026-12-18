@@ -479,7 +479,7 @@ describe('resolveTemplateVersions', () => {
       graphqlPeer: TEMPLATE_PACKAGE_FALLBACK.graphqlPeer,
     });
     const malformed = (async () => ({ ok: true, json: async () => ({ version: 'not-a-version' }) })) as unknown as typeof fetch;
-    expect(await resolveOrbitVersions({ fetch: malformed })).toEqual({ core: '^0.3.1', common: '^0.2.0' });
+    expect(await resolveOrbitVersions({ fetch: malformed })).toEqual({ core: '^0.3.2', common: '^0.2.1' });
   });
 
   test('a hanging registry is aborted by the timeout', async () => {
