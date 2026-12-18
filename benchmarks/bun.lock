@@ -6,8 +6,8 @@
       "name": "orbit-benchmarks",
       "dependencies": {
         "@fastify/view": "12.0.0",
-        "@galaxy-stack/orbit-common": "^0.2.0",
-        "@galaxy-stack/orbit-core": "^0.3.0",
+        "@galaxy-stack/orbit-common": "^0.2.1",
+        "@galaxy-stack/orbit-core": "^0.3.2",
         "@nestjs/common": "12.0.4",
         "@nestjs/core": "12.0.4",
         "@nestjs/platform-express": "12.0.4",
@@ -56,9 +56,9 @@
 
     "@fastify/view": ["@fastify/view@12.0.0", "", { "dependencies": { "fastify-plugin": "^5.0.0", "toad-cache": "^3.7.0" } }, "sha512-Prcoim4yTwG6vPnIyGrWViDx6FFnchV0GQWeBgAgywlL1JflGhTLDhIsyd7EkOreYHyqALqxnmhhJhD4NrJTWw=="],
 
-    "@galaxy-stack/orbit-common": ["@galaxy-stack/orbit-common@0.2.0", "", {}, "sha512-lMhWm7f8pHmqGvRJEDPZZBuePYcDQ/PZlapSxN4HlNgZaWGr571faxlsF5YCNIX7vb1uKE3V88xlNhKTmP3GiA=="],
+    "@galaxy-stack/orbit-common": ["@galaxy-stack/orbit-common@0.2.1", "", {}, "sha512-sVKio9Ba+OlMmMuQqUwNtJ+QzmdlNrdhwAJTulonxVSge/swbS+po83ZnSGtGAYPP09XocCvOPiKXNuiFJJh2Q=="],
 
-    "@galaxy-stack/orbit-core": ["@galaxy-stack/orbit-core@0.3.0", "", { "dependencies": { "@galaxy-stack/orbit-common": "^0.2.0", "reflect-metadata": "^0.2.0" }, "peerDependencies": { "typescript": "^5.0.0" } }, "sha512-wBpfJWQFItYPvAzjNe155sxxz2jK2nqd7xQoyEGpaClyCTkKFero8DF22A3VuVumL4AfLPZAHrJVX8hMbDQ10g=="],
+    "@galaxy-stack/orbit-core": ["@galaxy-stack/orbit-core@0.3.2", "", { "dependencies": { "@galaxy-stack/orbit-common": "^0.2.1", "reflect-metadata": "^0.2.0" }, "peerDependencies": { "typescript": "^5.0.0" } }, "sha512-Z8WSvuHS5ddpeEQ3wjBckc4eCadMYS+EQpr1MYhTBN+kK5uS04LyAMav7KQBvZtWM6dfRA9ck85dY7/BsDF8jw=="],
 
     "@lukeed/csprng": ["@lukeed/csprng@1.1.0", "", {}, "sha512-Z7C/xXCiGWsg0KuKsHTKJxbWhpI3Vs5GwLfOean7MGyVFGqdRgBbAjOCh6u4bbjPc/8MJ2pZmK/0DLdCbivLDA=="],
 

@@ -92,7 +92,7 @@ const frameworks: BenchmarkConfig[] = [
     short: 'Orbit',
     command: ['bun', 'run', 'servers/orbit.ts'],
     runtime: 'bun',
-    version: 'orbit-core 0.3.0 + orbit-common 0.2.0',
+    version: 'orbit-core 0.3.2 + orbit-common 0.2.1',
     group: 'framework',
   },
   {
