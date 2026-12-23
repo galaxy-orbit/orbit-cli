@@ -1,5 +1,14 @@
 # @galaxy-stack/orbit-cli
 
+## 0.1.19
+
+### Patch Changes
+
+- a02313c: - Refresh the pinned offline fallback ranges to the completion-release lines: `@galaxy-stack/orbit-core ^0.4.0` and `@galaxy-stack/orbit-common ^0.3.0` for new projects, and `@galaxy-stack/orbit-graphql ^0.1.18`, `@galaxy-stack/orbit-microservices ^0.1.12` and `@galaxy-stack/orbit-microservices-tcp ^0.1.11` for the templates (the registry lookup still wins when reachable; these only apply offline or when the registry is unreachable). `orbit migrate` package.json rewrites now pin `@galaxy-stack/orbit-core ^0.4.0` / `@galaxy-stack/orbit-common ^0.3.0`.
+  - `orbit migrate` now treats the completion-release NestJS features as supported and leaves them untouched without warnings: `app.setGlobalPrefix(prefix, { exclude })`, host-based routing (`@Controller({ host })`, `@Get({ path, host })`, `@HostParam`), constructor `@Inject(forwardRef(() => X))` (`forwardRef` maps to `@galaxy-stack/orbit-core`, alongside `HostParam`, `RequestMethod` and type-only `MiddlewareConsumer`/`NestModule`; requires `orbit-core` 0.4.1+ for the runtime `RequestMethod` re-export, which the initial 0.4.0 publish omitted), and parameter decorator shorthand (`@Body(pipe)`, `@Body({ pipes, schema })`, `@Body('field', pipe)`, `@Query(pipe)`, ...).
+  - `orbit migrate` and `orbit migrate analyze` now report genuine `@nestjs/throttler` semantic gaps without rewriting code: millisecond `ttl`/`blockDuration` values with a converted seconds suggestion (e.g. `60000` → `60 s`, arithmetic `15 * 60 * 1000` resolved), NestJS time helpers (`seconds()`, `minutes()`, ...), `generateKey` option or Nest-style guard overrides (use `keyGenerator(context, suffix?)`; Orbit keys are readable, not sha256-hashed), `setHeaders` (not supported — headers are always written), `ThrottlerStorageService` / custom storage shapes, and other `@nestjs/throttler` exports Orbit does not provide (`InjectThrottlerOptions` → `@Inject(THROTTLER_OPTIONS)`, `InjectThrottlerStorage`, `throttlerMessage`, `getOptionsToken`/`getStorageToken`, `DEFAULT_SWEEP_INTERVAL`, type aliases). Supported array-form `forRoot([...])`, `blockDuration`, `ipv6SubnetPrefix`, async/function values, `getTracker`, `skipIf` and `ignoreUserAgents` options stay warning-free, and time scanning is scoped to `ThrottlerModule`/`@Throttle`/`throttlers` regions so another module's `ttl` is not misreported.
+  - `orbit new` (api template) now scaffolds commented `app.setGlobalPrefix('api')` / `app.setGlobalPrefix('api', { exclude: ['health'] })` hints in `src/main.ts`, a `## Global Prefix` section in the generated `README.md`, and keeps the commented `app.enableVersioning()` hint; the migrate `main.ts` template hints `setGlobalPrefix` the same way. Defaults stay opt-in — generated runtime behaviour is unchanged.
+
 ## 0.1.18
 
 ### Patch Changes
