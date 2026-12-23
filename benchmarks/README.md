@@ -46,7 +46,10 @@ pipeline.
 > `orbit-cli/benchmarks/node_modules` trước khi chạy. Bản workspace
 > (`packages/benchmarks`) dùng `workspace:*` symlink tới dist local — chỉ dùng cho A/B,
 > không dùng cho số canonical. `@galaxy-stack/orbit-core@0.4.1` là patch chỉ thêm
-> runtime re-exports (`RequestMethod`, `isAppEnhancerToken`) — cùng hot path.
+> runtime re-exports (`RequestMethod`, `isAppEnhancerToken`) — cùng hot path; đã chạy
+> Orbit-only parity recheck (`-final-orbit-041`). `orbit-cli/benchmarks/package.json`
+> hiện pin `^0.4.1`; muốn tái lập đúng file canonical 0.4.0 thì cài
+> `@galaxy-stack/orbit-core@0.4.0` (kết quả/hiệu năng tương đương).
 
 ## Yêu cầu
 
