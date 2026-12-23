@@ -61,6 +61,49 @@ const getUserStmt = db.prepare('SELECT * FROM users WHERE id = ?');
 const listUsersStmt = db.prepare('SELECT id, name, email, age FROM users LIMIT 50');
 const insertUserStmt = db.prepare('INSERT INTO users (name, email, age) VALUES (?, ?, ?)');
 
+// --- advanced scenario payloads (kept byte-identical in every target server) ---
+const STREAM_CHUNK = '0123456789abcdef'.repeat(512);
+const STREAM_CHUNKS = 8;
+// Pre-encode once at module level; every streaming response reuses the same 8KB chunk
+// (the Node servers write a pre-built string/buffer too — same amount of work per request).
+const STREAM_BYTES = new TextEncoder().encode(STREAM_CHUNK);
+
+function makeLargeJsonPayload() {
+  const items = [];
+  for (let i = 0; i < 250; i++) {
+    items.push({
+      id: i + 1,
+      name: 'Item ' + (i + 1),
+      email: 'item' + (i + 1) + '@example.com',
+      active: i % 2 === 0,
+      score: (i * 37) % 100,
+      tags: ['alpha', i % 3 === 0 ? 'even' : 'odd', 'group-' + (i % 10)],
+      meta: { created: '2024-01-01T00:00:00.000Z', nested: { a: i, b: 'x'.repeat(16) } },
+    });
+  }
+  return { summary: { count: 250, ok: true, version: '1.0' }, items };
+}
+
+function summarizeLargeBody(body: any) {
+  let total = 0;
+  for (const item of body.items) total += item.value;
+  return { count: body.items.length, total, ok: true };
+}
+
+function createLargeStream(): ReadableStream<Uint8Array> {
+  let index = 0;
+  return new ReadableStream({
+    pull(controller) {
+      if (index >= STREAM_CHUNKS) {
+        controller.close();
+        return;
+      }
+      controller.enqueue(STREAM_BYTES);
+      index++;
+    },
+  });
+}
+
 app.get('/db/users', (c) => c.json(listUsersStmt.all()));
 app.post('/db/users', async (c) => {
   const { name, email, age } = await c.req.json();
@@ -68,6 +111,16 @@ app.post('/db/users', async (c) => {
   return c.json({ id: Number(info.lastInsertRowid), name, email, age });
 });
 app.get('/db/users/:id', (c) => c.json(getUserStmt.get(Number(c.req.param('id')))));
+
+app.get('/large', (c) => c.json(makeLargeJsonPayload()));
+app.post('/large-body', async (c) => {
+  const body = await c.req.json();
+  return c.json(summarizeLargeBody(body));
+});
+app.get('/stream', () => new Response(createLargeStream(), {
+  status: 200,
+  headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+}));
 
 const port = Number(process.env.PORT || 3003);
 export default {

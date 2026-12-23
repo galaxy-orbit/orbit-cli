@@ -288,7 +288,7 @@ async function bootstrap() {
     logger: true,
   });
 
-  // Global route prefix (orbit-core 0.4.0+) is opt-in. Uncomment to prepend a
+  // Global route prefix (orbit-core 0.4.1+) is opt-in. Uncomment to prepend a
   // path to every route; excluded routes keep their base path:
   // app.setGlobalPrefix('api');
   // app.setGlobalPrefix('api', { exclude: ['health'] });
@@ -492,7 +492,7 @@ Handlers are declared with \`@MessagePattern\` / \`@EventPattern\` in \`src/app.
 
 ## Global Prefix
 
-Global prefixing is opt-in (orbit-core 0.4.0+). Uncomment \`app.setGlobalPrefix('api')\` in
+Global prefixing is opt-in (orbit-core 0.4.1+). Uncomment \`app.setGlobalPrefix('api')\` in
 \`src/main.ts\` before \`listen()\` to prepend a path to every route; pass
 \`{ exclude: ['health'] }\` to skip specific routes. NestJS composition order is global
 prefix -> URI version -> controller -> method, and \`app.getGlobalPrefix()\` /

@@ -424,7 +424,7 @@ describe('newProjectCommand — edge cases and offline fallbacks', () => {
       });
       await newProjectCommand('ms-readme', {
         directory: join(root, 'ms-readme'), template: 'microservice', skipInstall: true,
-        orbitVersions: { core: '^0.4.0', common: '^0.3.0' }, templateVersions: { microservices: '^0.1.12', microservicesTcp: '^0.1.11' },
+        orbitVersions: { core: '^0.4.1', common: '^0.3.0' }, templateVersions: { microservices: '^0.1.12', microservicesTcp: '^0.1.11' },
       });
     } finally {
       console.log = silent;
@@ -479,7 +479,7 @@ describe('resolveTemplateVersions', () => {
       graphqlPeer: TEMPLATE_PACKAGE_FALLBACK.graphqlPeer,
     });
     const malformed = (async () => ({ ok: true, json: async () => ({ version: 'not-a-version' }) })) as unknown as typeof fetch;
-    expect(await resolveOrbitVersions({ fetch: malformed })).toEqual({ core: '^0.4.0', common: '^0.3.0' });
+    expect(await resolveOrbitVersions({ fetch: malformed })).toEqual({ core: '^0.4.1', common: '^0.3.0' });
   });
 
   test('a hanging registry is aborted by the timeout', async () => {

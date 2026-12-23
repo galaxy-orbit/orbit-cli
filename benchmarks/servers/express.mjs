@@ -2,6 +2,36 @@ import express from 'express';
 
 import { DatabaseSync } from 'node:sqlite';
 
+// --- advanced scenario payloads (kept byte-identical in every target server) ---
+const STREAM_CHUNK = '0123456789abcdef'.repeat(512);
+const STREAM_CHUNKS = 8;
+// Build the 8KB chunk once; every streaming response writes it 8 times (same work
+// as the Bun servers, which enqueue a pre-encoded Uint8Array).
+const STREAM_BUFFER = Buffer.from(STREAM_CHUNK);
+
+function makeLargeJsonPayload() {
+  const items = [];
+  for (let i = 0; i < 250; i++) {
+    items.push({
+      id: i + 1,
+      name: 'Item ' + (i + 1),
+      email: 'item' + (i + 1) + '@example.com',
+      active: i % 2 === 0,
+      score: (i * 37) % 100,
+      tags: ['alpha', i % 3 === 0 ? 'even' : 'odd', 'group-' + (i % 10)],
+      meta: { created: '2024-01-01T00:00:00.000Z', nested: { a: i, b: 'x'.repeat(16) } },
+    });
+  }
+  return { summary: { count: 250, ok: true, version: '1.0' }, items };
+}
+
+function summarizeLargeBody(body) {
+  let total = 0;
+  for (const item of body.items) total += item.value;
+  return { count: body.items.length, total, ok: true };
+}
+
+
 const db = new DatabaseSync(':memory:');
 db.exec('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, age INTEGER)');
 for (let i = 1; i <= 100; i++) {
@@ -78,6 +108,20 @@ app.post('/db/users', (req, res) => {
 
 app.get('/db/users/:id', (req, res) => {
   res.json(getUserStmt.get(Number(req.params.id)));
+});
+
+app.get('/large', (req, res) => {
+  res.json(makeLargeJsonPayload());
+});
+
+app.post('/large-body', (req, res) => {
+  res.json(summarizeLargeBody(req.body));
+});
+
+app.get('/stream', (req, res) => {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  for (let i = 0; i < STREAM_CHUNKS; i++) res.write(STREAM_BUFFER);
+  res.end();
 });
 
 const port = Number(process.env.PORT || 3005);

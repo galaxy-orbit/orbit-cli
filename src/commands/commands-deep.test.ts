@@ -168,7 +168,7 @@ describe('newProjectCommand — generated docs for versioning', () => {
     await newProjectCommand('versioned-app', {
       directory: projectDir,
       skipInstall: true,
-      orbitVersions: { core: '^0.4.0', common: '^0.3.0' },
+      orbitVersions: { core: '^0.4.1', common: '^0.3.0' },
     });
     const mainTs = readFileSync(join(projectDir, 'src/main.ts'), 'utf-8');
     expect(mainTs).toContain('// app.enableVersioning();');
@@ -188,18 +188,18 @@ describe('newProjectCommand — generated docs for versioning', () => {
     await newProjectCommand('prefixed-app', {
       directory: projectDir,
       skipInstall: true,
-      orbitVersions: { core: '^0.4.0', common: '^0.3.0' },
+      orbitVersions: { core: '^0.4.1', common: '^0.3.0' },
     });
     const mainTs = readFileSync(join(projectDir, 'src/main.ts'), 'utf-8');
     expect(mainTs).toContain("// app.setGlobalPrefix('api');");
     expect(mainTs).toContain("// app.setGlobalPrefix('api', { exclude: ['health'] });");
-    expect(mainTs).toContain('orbit-core 0.4.0+');
+    expect(mainTs).toContain('orbit-core 0.4.1+');
     expect(mainTs).not.toMatch(/^\s*app\.setGlobalPrefix\(/m);
     const readme = readFileSync(join(projectDir, 'README.md'), 'utf-8');
     expect(readme).toContain('## Global Prefix');
     expect(readme).toContain("app.setGlobalPrefix('api')");
     expect(readme).toContain("{ exclude: ['health'] }");
-    expect(readme).toContain('orbit-core 0.4.0+');
+    expect(readme).toContain('orbit-core 0.4.1+');
     expect(readme).toContain('app.getGlobalPrefix()');
   }, 30000);
 });

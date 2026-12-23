@@ -266,7 +266,7 @@ describe('migratePackageJson', () => {
     expect(pkg.dependencies['@nestjs/platform-express']).toBeUndefined();
     // TypeORM has no drop-in Orbit export: the dependency is kept for manual review.
     expect(pkg.dependencies['@nestjs/typeorm']).toBe('^10.0.0');
-    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.4.0');
+    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.4.1');
     expect(pkg.dependencies['@galaxy-stack/orbit-common']).toBe('^0.3.0');
     expect(pkg.dependencies['@galaxy-stack/orbit-platform-bun']).toBe('latest');
     expect(pkg.dependencies['@galaxy-stack/orbit-auth']).toBe('latest');
@@ -332,7 +332,7 @@ describe('migratePackageJson', () => {
     expect(pkg.dependencies['@galaxy-stack/orbit-cqrs']).toBe('latest');
     expect(pkg.dependencies['@galaxy-stack/orbit-mapped-types']).toBe('latest');
     expect(pkg.dependencies['@galaxy-stack/orbit-swagger']).toBe('latest');
-    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.4.0');
+    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.4.1');
     expect(pkg.dependencies['@galaxy-stack/orbit-common']).toBe('^0.3.0');
     expect(migratePackageJson(pkgPath)).toBe(false);
   });
@@ -372,7 +372,7 @@ describe('runMigration', () => {
     expect(report!.summary.warnings).toBeGreaterThan(0);
 
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf-8'));
-    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.4.0');
+    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.4.1');
     expect(readFileSync(join(dir, 'src', 'main.ts'), 'utf-8')).toContain('OrbitFactory.create');
     expect(readFileSync(join(dir, 'src', 'main.ts'), 'utf-8')).not.toContain('NestFactory');
   });

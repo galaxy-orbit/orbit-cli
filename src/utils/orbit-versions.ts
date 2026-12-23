@@ -5,7 +5,7 @@
  * faster than the CLI. Resolve the newest published release from the npm
  * registry (dist-tag `latest`) and fall back to the pinned constants offline.
  */
-export const ORBIT_PACKAGE_FALLBACK = Object.freeze({ core: '^0.4.0', common: '^0.3.0' });
+export const ORBIT_PACKAGE_FALLBACK = Object.freeze({ core: '^0.4.1', common: '^0.3.0' });
 
 /** Pinned ranges for the optional project templates (graphql / microservice). */
 export const TEMPLATE_PACKAGE_FALLBACK = Object.freeze({
