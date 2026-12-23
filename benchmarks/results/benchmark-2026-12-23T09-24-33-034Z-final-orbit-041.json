@@ -1,0 +1,456 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-23T09:22:23.620Z",
+    "host": {
+      "platform": "darwin",
+      "arch": "x64",
+      "release": "25.6.0",
+      "cpu": "Intel(R) Core(TM) i5-1038NG7 CPU @ 2.00GHz",
+      "cores": 8,
+      "totalMemGb": 16,
+      "loadAvgAtStart": [
+        5.43,
+        5.87,
+        5.84
+      ],
+      "loadAvgAtEnd": [
+        5.77,
+        6.01,
+        5.91
+      ]
+    },
+    "runtimes": {
+      "bun": "1.4.5",
+      "node": "26.9.0"
+    },
+    "methodology": {
+      "connections": 10,
+      "durationSec": 6,
+      "runs": 2,
+      "warmupSec": 1,
+      "pipelining": 1,
+      "tool": "9.0.0",
+      "dbPath": "/db/users/42",
+      "note": "All servers share the same SQLite schema, seed data (users 1-100), prepared statements and payloads; Orbit runs with security: false to match other frameworks (security headers are opt-in plugins elsewhere). Database scenarios use bun:sqlite / node:sqlite respectively; raw baselines use the same runtime-native SQLite binding. large-json returns a ~50KB (250-item) payload, large-body posts a ~16KB (200-item) payload, streaming sends 64KB in 8 chunks; the same payload generators are copied byte-for-byte into every server. Values are best-of-N after warmup; timestamps excluded from conformance. Host load average (1m/5m/15m) is recorded before and after each scenario."
+    },
+    "targets": [
+      {
+        "name": "Orbit",
+        "runtime": "bun",
+        "version": "orbit-core 0.4.1 + orbit-common 0.3.0",
+        "group": "framework"
+      }
+    ],
+    "scenarios": [
+      "hello-world",
+      "json-serialization",
+      "path-params",
+      "query-params",
+      "body-parsing",
+      "db-list",
+      "large-json",
+      "large-body",
+      "streaming"
+    ]
+  },
+  "conformance": [
+    {
+      "framework": "Orbit",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "large-json",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "large-body",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "streaming",
+      "ok": true,
+      "status": 200
+    }
+  ],
+  "results": [
+    {
+      "framework": "Orbit",
+      "scenario": "hello-world",
+      "requestsPerSec": 39740,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 126,
+      "throughput": 5324629.34,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        39740,
+        38876
+      ],
+      "runsMin": 38876,
+      "runsMax": 39740,
+      "runsMedian": 39308,
+      "spread": 1.022,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.4,
+          5.86,
+          5.83
+        ],
+        "after": [
+          5.42,
+          5.85,
+          5.83
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "json-serialization",
+      "requestsPerSec": 42730.67,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 11,
+      "throughput": 19355648,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        41244,
+        42730.67
+      ],
+      "runsMin": 41244,
+      "runsMax": 42730.67,
+      "runsMedian": 41987.335,
+      "spread": 1.036,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.42,
+          5.85,
+          5.83
+        ],
+        "after": [
+          7.24,
+          6.23,
+          5.97
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "path-params",
+      "requestsPerSec": 44773.34,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 6178816,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        42032,
+        44773.34
+      ],
+      "runsMin": 42032,
+      "runsMax": 44773.34,
+      "runsMedian": 43402.67,
+      "spread": 1.065,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.24,
+          6.23,
+          5.97
+        ],
+        "after": [
+          6.61,
+          6.14,
+          5.94
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "query-params",
+      "requestsPerSec": 43765.34,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 10,
+      "throughput": 6127616,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        43765.34,
+        29364
+      ],
+      "runsMin": 29364,
+      "runsMax": 43765.34,
+      "runsMedian": 36564.67,
+      "spread": 1.49,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.61,
+          6.14,
+          5.94
+        ],
+        "after": [
+          6.49,
+          6.13,
+          5.94
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "body-parsing",
+      "requestsPerSec": 24560,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 5,
+      "latencyMax": 125,
+      "throughput": 4470101.34,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        19306.67,
+        24560
+      ],
+      "runsMin": 19306.67,
+      "runsMax": 24560,
+      "runsMedian": 21933.335,
+      "spread": 1.272,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.49,
+          6.13,
+          5.94
+        ],
+        "after": [
+          6.82,
+          6.22,
+          5.97
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-list",
+      "requestsPerSec": 15601.34,
+      "latencyAvg": 0.17,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 3,
+      "latencyMax": 13,
+      "throughput": 52019200,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        15509.34,
+        15601.34
+      ],
+      "runsMin": 15509.34,
+      "runsMax": 15601.34,
+      "runsMedian": 15555.34,
+      "spread": 1.006,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.82,
+          6.22,
+          5.97
+        ],
+        "after": [
+          6.41,
+          6.16,
+          5.95
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "large-json",
+      "requestsPerSec": 3682.5,
+      "latencyAvg": 2.21,
+      "latencyP50": 2,
+      "latencyP90": 4,
+      "latencyP99": 9,
+      "latencyP99_9": 19,
+      "latencyMax": 69,
+      "throughput": 188394154.67,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        3682.5,
+        3621.17
+      ],
+      "runsMin": 3621.17,
+      "runsMax": 3682.5,
+      "runsMedian": 3651.835,
+      "spread": 1.017,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.41,
+          6.16,
+          5.95
+        ],
+        "after": [
+          6.19,
+          6.12,
+          5.94
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "large-body",
+      "requestsPerSec": 10161.34,
+      "latencyAvg": 0.44,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 3,
+      "latencyP99_9": 6,
+      "latencyMax": 13,
+      "throughput": 1473194.67,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        9923.67,
+        10161.34
+      ],
+      "runsMin": 9923.67,
+      "runsMax": 10161.34,
+      "runsMedian": 10042.505000000001,
+      "spread": 1.024,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.01,
+          6.08,
+          5.93
+        ],
+        "after": [
+          5.7,
+          6.02,
+          5.91
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "streaming",
+      "requestsPerSec": 7782.34,
+      "latencyAvg": 0.74,
+      "latencyP50": 1,
+      "latencyP90": 2,
+      "latencyP99": 4,
+      "latencyP99_9": 10,
+      "latencyMax": 17,
+      "throughput": 511464789.34,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        7782.34,
+        7263.34
+      ],
+      "runsMin": 7263.34,
+      "runsMax": 7782.34,
+      "runsMedian": 7522.84,
+      "spread": 1.071,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.57,
+          5.98,
+          5.9
+        ],
+        "after": [
+          5.77,
+          6.01,
+          5.91
+        ]
+      }
+    }
+  ],
+  "coldStarts": [
+    {
+      "framework": "Orbit",
+      "coldStart": 107,
+      "rssIdle": 21.2,
+      "rssLoaded": 65.6,
+      "version": "orbit-core 0.4.1 + orbit-common 0.3.0"
+    }
+  ]
+}

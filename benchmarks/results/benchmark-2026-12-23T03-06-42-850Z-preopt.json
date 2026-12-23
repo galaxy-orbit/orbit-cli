@@ -1,0 +1,533 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-23T03:03:54.337Z",
+    "host": {
+      "platform": "darwin",
+      "arch": "x64",
+      "release": "25.6.0",
+      "cpu": "Intel(R) Core(TM) i5-1038NG7 CPU @ 2.00GHz",
+      "cores": 8,
+      "totalMemGb": 16
+    },
+    "runtimes": {
+      "bun": "1.4.5",
+      "node": "26.9.0"
+    },
+    "methodology": {
+      "connections": 10,
+      "durationSec": 3,
+      "runs": 2,
+      "warmupSec": 1,
+      "tool": "7.15.0",
+      "dbPath": "/db/users/42",
+      "note": "All servers share the same SQLite schema, seed data (users 1-100), prepared statements and payloads; Orbit runs with security: false to match other frameworks (security headers are opt-in plugins elsewhere). Database scenarios use bun:sqlite / node:sqlite respectively; raw baselines use the same runtime-native SQLite binding. Values are best-of-N after warmup; timestamps excluded from conformance."
+    },
+    "targets": [
+      {
+        "name": "Orbit",
+        "runtime": "bun",
+        "version": "orbit-core 0.3.2 + orbit-common 0.2.1",
+        "group": "framework"
+      },
+      {
+        "name": "Elysia",
+        "runtime": "bun",
+        "version": "elysia 1.4.30",
+        "group": "framework"
+      },
+      {
+        "name": "Hono",
+        "runtime": "bun",
+        "version": "hono 4.13.8",
+        "group": "framework"
+      },
+      {
+        "name": "Raw Bun.serve (routes)",
+        "runtime": "bun",
+        "version": "Bun.serve routes table",
+        "group": "baseline"
+      }
+    ],
+    "scenarios": [
+      "hello-world",
+      "json-serialization",
+      "query-params",
+      "body-parsing",
+      "db-sqlite"
+    ]
+  },
+  "conformance": [
+    {
+      "framework": "Orbit",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    }
+  ],
+  "results": [
+    {
+      "framework": "Orbit",
+      "scenario": "hello-world",
+      "requestsPerSec": 38682.67,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 12,
+      "throughput": 5182122.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        38682.67,
+        31386.67
+      ]
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "json-serialization",
+      "requestsPerSec": 31792,
+      "latencyAvg": 0.03,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 12,
+      "throughput": 14397440,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        31792,
+        29946.67
+      ]
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "query-params",
+      "requestsPerSec": 34306.67,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 10,
+      "throughput": 4801194.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        23980,
+        34306.67
+      ]
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "body-parsing",
+      "requestsPerSec": 35194.67,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP99": 0,
+      "latencyMax": 10,
+      "throughput": 6405461.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        35194.67,
+        24765.34
+      ]
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 29469.34,
+      "latencyAvg": 0.03,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 11,
+      "throughput": 5068800,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        29469.34,
+        28168
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "hello-world",
+      "requestsPerSec": 39312,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP99": 0,
+      "latencyMax": 11,
+      "throughput": 5818368,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        37445.34,
+        39312
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "json-serialization",
+      "requestsPerSec": 38661.34,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP99": 0,
+      "latencyMax": 11,
+      "throughput": 18056533.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        36986.67,
+        38661.34
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "query-params",
+      "requestsPerSec": 39461.34,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP99": 0,
+      "latencyMax": 12,
+      "throughput": 6077781.34,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        37709.34,
+        39461.34
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "body-parsing",
+      "requestsPerSec": 35698.67,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 11,
+      "throughput": 6998016,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        35458.67,
+        35698.67
+      ]
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 38245.34,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP99": 0,
+      "latencyMax": 11,
+      "throughput": 7112704,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        38245.34,
+        36741.34
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "hello-world",
+      "requestsPerSec": 39610.67,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP99": 0,
+      "latencyMax": 12,
+      "throughput": 5309098.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        39610.67,
+        38085.34
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "json-serialization",
+      "requestsPerSec": 36733.34,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 12,
+      "throughput": 16636586.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        36733.34,
+        34968
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "query-params",
+      "requestsPerSec": 38810.67,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP99": 0,
+      "latencyMax": 11,
+      "throughput": 5431978.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        38426.67,
+        38810.67
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "body-parsing",
+      "requestsPerSec": 34349.34,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 11,
+      "throughput": 6251178.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        32720,
+        34349.34
+      ]
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 36488,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP99": 0,
+      "latencyMax": 12,
+      "throughput": 6277120,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        34589.34,
+        36488
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "hello-world",
+      "requestsPerSec": 41029.34,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP99": 0,
+      "latencyMax": 10,
+      "throughput": 6072320,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        37442.67,
+        41029.34
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "json-serialization",
+      "requestsPerSec": 39429.34,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP99": 0,
+      "latencyMax": 10,
+      "throughput": 18414250.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        39184,
+        39429.34
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "query-params",
+      "requestsPerSec": 41072,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP99": 0,
+      "latencyMax": 11,
+      "throughput": 6324906.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        41072,
+        36061.34
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "body-parsing",
+      "requestsPerSec": 36482.67,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP99": 1,
+      "latencyMax": 21,
+      "throughput": 7149568,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        36482.67,
+        35885.34
+      ]
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 40528,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP99": 0,
+      "latencyMax": 11,
+      "throughput": 7537322.67,
+      "errors": 0,
+      "timeouts": 0,
+      "runs": [
+        37965.34,
+        40528
+      ]
+    }
+  ],
+  "coldStarts": [
+    {
+      "framework": "Orbit",
+      "coldStart": 121,
+      "rssIdle": 21.5,
+      "rssLoaded": 65.5,
+      "version": "orbit-core 0.3.2 + orbit-common 0.2.1"
+    },
+    {
+      "framework": "Elysia",
+      "coldStart": 214,
+      "rssIdle": 28,
+      "rssLoaded": 59.2,
+      "version": "elysia 1.4.30"
+    },
+    {
+      "framework": "Hono",
+      "coldStart": 111,
+      "rssIdle": 22.5,
+      "rssLoaded": 48.7,
+      "version": "hono 4.13.8"
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "coldStart": 104,
+      "rssIdle": 13.6,
+      "rssLoaded": 44.3,
+      "version": "Bun.serve routes table"
+    }
+  ]
+}

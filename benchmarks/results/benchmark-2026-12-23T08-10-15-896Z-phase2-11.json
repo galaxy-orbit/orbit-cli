@@ -1,0 +1,4918 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-23T07:58:33.053Z",
+    "host": {
+      "platform": "darwin",
+      "arch": "x64",
+      "release": "25.6.0",
+      "cpu": "Intel(R) Core(TM) i5-1038NG7 CPU @ 2.00GHz",
+      "cores": 8,
+      "totalMemGb": 16,
+      "loadAvgAtStart": [
+        6.94,
+        6.71,
+        6.47
+      ],
+      "loadAvgAtEnd": [
+        3.75,
+        6.09,
+        6.64
+      ]
+    },
+    "runtimes": {
+      "bun": "1.4.5",
+      "node": "26.9.0"
+    },
+    "methodology": {
+      "connections": 10,
+      "durationSec": 2,
+      "runs": 2,
+      "warmupSec": 1,
+      "pipelining": 1,
+      "tool": "9.0.0",
+      "dbPath": "/db/users/42",
+      "note": "All servers share the same SQLite schema, seed data (users 1-100), prepared statements and payloads; Orbit runs with security: false to match other frameworks (security headers are opt-in plugins elsewhere). Database scenarios use bun:sqlite / node:sqlite respectively; raw baselines use the same runtime-native SQLite binding. large-json returns a ~50KB (250-item) payload, large-body posts a ~16KB (200-item) payload, streaming sends 64KB in 8 chunks; the same payload generators are copied byte-for-byte into every server. Values are best-of-N after warmup; timestamps excluded from conformance. Host load average (1m/5m/15m) is recorded before and after each scenario."
+    },
+    "targets": [
+      {
+        "name": "Orbit",
+        "runtime": "bun",
+        "version": "orbit-core 0.3.2 + orbit-common 0.2.1",
+        "group": "framework"
+      },
+      {
+        "name": "Elysia",
+        "runtime": "bun",
+        "version": "elysia 1.4.34",
+        "group": "framework"
+      },
+      {
+        "name": "Hono",
+        "runtime": "bun",
+        "version": "hono 4.13.28",
+        "group": "framework"
+      },
+      {
+        "name": "Fastify",
+        "runtime": "node",
+        "version": "fastify 5.12.10",
+        "group": "framework"
+      },
+      {
+        "name": "Express",
+        "runtime": "node",
+        "version": "express 5.3.0",
+        "group": "framework"
+      },
+      {
+        "name": "NestJS Express",
+        "runtime": "node",
+        "version": "nestjs 12.7.6 + express 5.3.0",
+        "group": "framework"
+      },
+      {
+        "name": "NestJS Fastify",
+        "runtime": "node",
+        "version": "nestjs 12.7.6 + fastify 5.12.10",
+        "group": "framework"
+      },
+      {
+        "name": "Raw Bun.serve (fetch)",
+        "runtime": "bun",
+        "version": "Bun.serve fetch handler",
+        "group": "baseline"
+      },
+      {
+        "name": "Raw Bun.serve (routes)",
+        "runtime": "bun",
+        "version": "Bun.serve routes table",
+        "group": "baseline"
+      },
+      {
+        "name": "Raw node:http",
+        "runtime": "node",
+        "version": "node:http + node:sqlite",
+        "group": "baseline"
+      }
+    ],
+    "scenarios": [
+      "hello-world",
+      "json-serialization",
+      "path-params",
+      "query-params",
+      "body-parsing",
+      "db-sqlite",
+      "db-list",
+      "db-insert",
+      "large-json",
+      "large-body",
+      "streaming"
+    ]
+  },
+  "conformance": [
+    {
+      "framework": "Orbit",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "large-json",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "large-body",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "streaming",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "large-json",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "large-body",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "streaming",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "large-json",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "large-body",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Hono",
+      "scenario": "streaming",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "large-json",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "large-body",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "streaming",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "large-json",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "large-body",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Express",
+      "scenario": "streaming",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "large-json",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "large-body",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "streaming",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "large-json",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "large-body",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "streaming",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "large-json",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "large-body",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "streaming",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "large-json",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "large-body",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "streaming",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "hello-world",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "json-serialization",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "path-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "query-params",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "body-parsing",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "db-sqlite",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "db-list",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "db-insert",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "large-json",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "large-body",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "streaming",
+      "ok": true,
+      "status": 200
+    }
+  ],
+  "results": [
+    {
+      "framework": "Orbit",
+      "scenario": "hello-world",
+      "requestsPerSec": 35216,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 2,
+      "latencyMax": 9,
+      "throughput": 4718592,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        27806,
+        35216
+      ],
+      "runsMin": 27806,
+      "runsMax": 35216,
+      "runsMedian": 31511,
+      "spread": 1.266,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.94,
+          6.71,
+          6.47
+        ],
+        "after": [
+          7.19,
+          6.76,
+          6.49
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "json-serialization",
+      "requestsPerSec": 18536,
+      "latencyAvg": 0.09,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 4,
+      "latencyMax": 16,
+      "throughput": 8395776,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        18536,
+        15244
+      ],
+      "runsMin": 15244,
+      "runsMax": 18536,
+      "runsMedian": 16890,
+      "spread": 1.216,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.49,
+          6.83,
+          6.52
+        ],
+        "after": [
+          10.98,
+          7.57,
+          6.78
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "path-params",
+      "requestsPerSec": 23304,
+      "latencyAvg": 0.04,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 3,
+      "latencyMax": 19,
+      "throughput": 3215360,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        23304,
+        21696
+      ],
+      "runsMin": 21696,
+      "runsMax": 23304,
+      "runsMedian": 22500,
+      "spread": 1.074,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          10.98,
+          7.57,
+          6.78
+        ],
+        "after": [
+          11.3,
+          7.69,
+          6.83
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "query-params",
+      "requestsPerSec": 19072,
+      "latencyAvg": 0.11,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 2,
+      "latencyP99_9": 4,
+      "latencyMax": 15,
+      "throughput": 2669568,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        19072,
+        17848
+      ],
+      "runsMin": 17848,
+      "runsMax": 19072,
+      "runsMedian": 18460,
+      "spread": 1.069,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          11.3,
+          7.69,
+          6.83
+        ],
+        "after": [
+          10.79,
+          7.64,
+          6.82
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "body-parsing",
+      "requestsPerSec": 27852,
+      "latencyAvg": 0.05,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 3,
+      "latencyMax": 15,
+      "throughput": 5070336,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        19658,
+        27852
+      ],
+      "runsMin": 19658,
+      "runsMax": 27852,
+      "runsMedian": 23755,
+      "spread": 1.417,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          10.97,
+          7.73,
+          6.85
+        ],
+        "after": [
+          10.97,
+          7.79,
+          6.88
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 24776,
+      "latencyAvg": 0.05,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 3,
+      "latencyMax": 12,
+      "throughput": 4260352,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        24776,
+        18554
+      ],
+      "runsMin": 18554,
+      "runsMax": 24776,
+      "runsMedian": 21665,
+      "spread": 1.335,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          10.97,
+          7.79,
+          6.88
+        ],
+        "after": [
+          11.05,
+          7.86,
+          6.91
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-list",
+      "requestsPerSec": 11592,
+      "latencyAvg": 0.35,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 3,
+      "latencyP99_9": 14,
+      "latencyMax": 141,
+      "throughput": 38633472,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        11284,
+        11592
+      ],
+      "runsMin": 11284,
+      "runsMax": 11592,
+      "runsMedian": 11438,
+      "spread": 1.027,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          11.05,
+          7.86,
+          6.91
+        ],
+        "after": [
+          10.57,
+          7.81,
+          6.9
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "db-insert",
+      "requestsPerSec": 15966,
+      "latencyAvg": 0.17,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 5,
+      "latencyMax": 17,
+      "throughput": 2778112,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        13384,
+        15966
+      ],
+      "runsMin": 13384,
+      "runsMax": 15966,
+      "runsMedian": 14675,
+      "spread": 1.193,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          10.57,
+          7.81,
+          6.9
+        ],
+        "after": [
+          10.09,
+          7.8,
+          6.9
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "large-json",
+      "requestsPerSec": 4214.5,
+      "latencyAvg": 1.89,
+      "latencyP50": 2,
+      "latencyP90": 3,
+      "latencyP99": 6,
+      "latencyP99_9": 11,
+      "latencyMax": 12,
+      "throughput": 215613440,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        4080.5,
+        4214.5
+      ],
+      "runsMin": 4080.5,
+      "runsMax": 4214.5,
+      "runsMedian": 4147.5,
+      "spread": 1.033,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          10.09,
+          7.8,
+          6.9
+        ],
+        "after": [
+          10.09,
+          7.83,
+          6.92
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "large-body",
+      "requestsPerSec": 8900,
+      "latencyAvg": 0.55,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 3,
+      "latencyP99_9": 6,
+      "latencyMax": 11,
+      "throughput": 1291264,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        8900,
+        8716
+      ],
+      "runsMin": 8716,
+      "runsMax": 8900,
+      "runsMedian": 8808,
+      "spread": 1.021,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          10.09,
+          7.83,
+          6.92
+        ],
+        "after": [
+          9.84,
+          7.82,
+          6.92
+        ]
+      }
+    },
+    {
+      "framework": "Orbit",
+      "scenario": "streaming",
+      "requestsPerSec": 7064,
+      "latencyAvg": 0.89,
+      "latencyP50": 1,
+      "latencyP90": 2,
+      "latencyP99": 4,
+      "latencyP99_9": 8,
+      "latencyMax": 49,
+      "throughput": 464257024,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        6838,
+        7064
+      ],
+      "runsMin": 6838,
+      "runsMax": 7064,
+      "runsMedian": 6951,
+      "spread": 1.033,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          9.84,
+          7.82,
+          6.92
+        ],
+        "after": [
+          9.53,
+          7.79,
+          6.92
+        ]
+      }
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "hello-world",
+      "requestsPerSec": 33204,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 2,
+      "latencyMax": 14,
+      "throughput": 4913152,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        29844,
+        33204
+      ],
+      "runsMin": 29844,
+      "runsMax": 33204,
+      "runsMedian": 31524,
+      "spread": 1.113,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          9.33,
+          7.78,
+          6.92
+        ],
+        "after": [
+          9.22,
+          7.78,
+          6.92
+        ]
+      }
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "json-serialization",
+      "requestsPerSec": 33964,
+      "latencyAvg": 0.03,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 2,
+      "latencyMax": 13,
+      "throughput": 15857664,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        30932,
+        33964
+      ],
+      "runsMin": 30932,
+      "runsMax": 33964,
+      "runsMedian": 32448,
+      "spread": 1.098,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          9.22,
+          7.78,
+          6.92
+        ],
+        "after": [
+          8.64,
+          7.68,
+          6.89
+        ]
+      }
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "path-params",
+      "requestsPerSec": 34284,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 2,
+      "latencyMax": 12,
+      "throughput": 5210112,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        34284,
+        30292
+      ],
+      "runsMin": 30292,
+      "runsMax": 34284,
+      "runsMedian": 32288,
+      "spread": 1.132,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.64,
+          7.68,
+          6.89
+        ],
+        "after": [
+          8.35,
+          7.64,
+          6.88
+        ]
+      }
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "query-params",
+      "requestsPerSec": 31980,
+      "latencyAvg": 0.03,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 2,
+      "latencyMax": 11,
+      "throughput": 4923392,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        31980,
+        30468
+      ],
+      "runsMin": 30468,
+      "runsMax": 31980,
+      "runsMedian": 31224,
+      "spread": 1.05,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.35,
+          7.64,
+          6.88
+        ],
+        "after": [
+          7.92,
+          7.56,
+          6.86
+        ]
+      }
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "body-parsing",
+      "requestsPerSec": 28264,
+      "latencyAvg": 0.03,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 2,
+      "latencyMax": 10,
+      "throughput": 5541888,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        22472,
+        28264
+      ],
+      "runsMin": 22472,
+      "runsMax": 28264,
+      "runsMedian": 25368,
+      "spread": 1.258,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.69,
+          7.52,
+          6.85
+        ],
+        "after": [
+          7.47,
+          7.48,
+          6.84
+        ]
+      }
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 27016,
+      "latencyAvg": 0.03,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 3,
+      "latencyMax": 12,
+      "throughput": 5025792,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        19614,
+        27016
+      ],
+      "runsMin": 19614,
+      "runsMax": 27016,
+      "runsMedian": 23315,
+      "spread": 1.377,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.47,
+          7.48,
+          6.84
+        ],
+        "after": [
+          7.27,
+          7.44,
+          6.83
+        ]
+      }
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-list",
+      "requestsPerSec": 21824,
+      "latencyAvg": 0.09,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 10,
+      "latencyMax": 86,
+      "throughput": 73072640,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        21824,
+        20840
+      ],
+      "runsMin": 20840,
+      "runsMax": 21824,
+      "runsMedian": 21332,
+      "spread": 1.047,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.27,
+          7.44,
+          6.83
+        ],
+        "after": [
+          7.57,
+          7.49,
+          6.85
+        ]
+      }
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "db-insert",
+      "requestsPerSec": 26064,
+      "latencyAvg": 0.05,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 5,
+      "latencyMax": 17,
+      "throughput": 4907008,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        17576,
+        26064
+      ],
+      "runsMin": 17576,
+      "runsMax": 26064,
+      "runsMedian": 21820,
+      "spread": 1.483,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.37,
+          7.45,
+          6.84
+        ],
+        "after": [
+          7.18,
+          7.41,
+          6.83
+        ]
+      }
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "large-json",
+      "requestsPerSec": 4085.5,
+      "latencyAvg": 1.97,
+      "latencyP50": 2,
+      "latencyP90": 3,
+      "latencyP99": 6,
+      "latencyP99_9": 9,
+      "latencyMax": 13,
+      "throughput": 208994304,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        4085.5,
+        3427
+      ],
+      "runsMin": 3427,
+      "runsMax": 4085.5,
+      "runsMedian": 3756.25,
+      "spread": 1.192,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.18,
+          7.41,
+          6.83
+        ],
+        "after": [
+          7,
+          7.37,
+          6.82
+        ]
+      }
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "large-body",
+      "requestsPerSec": 4510,
+      "latencyAvg": 1.74,
+      "latencyP50": 1,
+      "latencyP90": 3,
+      "latencyP99": 8,
+      "latencyP99_9": 19,
+      "latencyMax": 23,
+      "throughput": 716800,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        4255.5,
+        4510
+      ],
+      "runsMin": 4255.5,
+      "runsMax": 4510,
+      "runsMedian": 4382.75,
+      "spread": 1.06,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7,
+          7.37,
+          6.82
+        ],
+        "after": [
+          7.88,
+          7.55,
+          6.88
+        ]
+      }
+    },
+    {
+      "framework": "Elysia",
+      "scenario": "streaming",
+      "requestsPerSec": 4326,
+      "latencyAvg": 1.8,
+      "latencyP50": 1,
+      "latencyP90": 3,
+      "latencyP99": 7,
+      "latencyP99_9": 20,
+      "latencyMax": 21,
+      "throughput": 284295168,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        3832.5,
+        4326
+      ],
+      "runsMin": 3832.5,
+      "runsMax": 4326,
+      "runsMedian": 4079.25,
+      "spread": 1.129,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.88,
+          7.55,
+          6.88
+        ],
+        "after": [
+          7.83,
+          7.55,
+          6.89
+        ]
+      }
+    },
+    {
+      "framework": "Hono",
+      "scenario": "hello-world",
+      "requestsPerSec": 17654,
+      "latencyAvg": 0.12,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 2,
+      "latencyP99_9": 5,
+      "latencyMax": 14,
+      "throughput": 2365696,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        17654,
+        17162
+      ],
+      "runsMin": 17162,
+      "runsMax": 17654,
+      "runsMedian": 17408,
+      "spread": 1.029,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.83,
+          7.55,
+          6.89
+        ],
+        "after": [
+          7.84,
+          7.55,
+          6.9
+        ]
+      }
+    },
+    {
+      "framework": "Hono",
+      "scenario": "json-serialization",
+      "requestsPerSec": 19920,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 5,
+      "latencyMax": 10,
+      "throughput": 9020416,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        19200,
+        19920
+      ],
+      "runsMin": 19200,
+      "runsMax": 19920,
+      "runsMedian": 19560,
+      "spread": 1.038,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.84,
+          7.55,
+          6.9
+        ],
+        "after": [
+          8.09,
+          7.61,
+          6.92
+        ]
+      }
+    },
+    {
+      "framework": "Hono",
+      "scenario": "path-params",
+      "requestsPerSec": 21112,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 4,
+      "latencyMax": 13,
+      "throughput": 2913280,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        19470,
+        21112
+      ],
+      "runsMin": 19470,
+      "runsMax": 21112,
+      "runsMedian": 20291,
+      "spread": 1.084,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.25,
+          7.65,
+          6.94
+        ],
+        "after": [
+          8.15,
+          7.64,
+          6.94
+        ]
+      }
+    },
+    {
+      "framework": "Hono",
+      "scenario": "query-params",
+      "requestsPerSec": 21312,
+      "latencyAvg": 0.07,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 3,
+      "latencyMax": 11,
+      "throughput": 2983936,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        19728,
+        21312
+      ],
+      "runsMin": 19728,
+      "runsMax": 21312,
+      "runsMedian": 20520,
+      "spread": 1.08,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.15,
+          7.64,
+          6.94
+        ],
+        "after": [
+          8.21,
+          7.66,
+          6.95
+        ]
+      }
+    },
+    {
+      "framework": "Hono",
+      "scenario": "body-parsing",
+      "requestsPerSec": 17288,
+      "latencyAvg": 0.14,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 2,
+      "latencyP99_9": 10,
+      "latencyMax": 17,
+      "throughput": 3145728,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        17288,
+        15640
+      ],
+      "runsMin": 15640,
+      "runsMax": 17288,
+      "runsMedian": 16464,
+      "spread": 1.105,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.21,
+          7.66,
+          6.95
+        ],
+        "after": [
+          8.68,
+          7.77,
+          6.99
+        ]
+      }
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 17590,
+      "latencyAvg": 0.13,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 2,
+      "latencyP99_9": 9,
+      "latencyMax": 16,
+      "throughput": 3025920,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        17590,
+        17130
+      ],
+      "runsMin": 17130,
+      "runsMax": 17590,
+      "runsMedian": 17360,
+      "spread": 1.027,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.68,
+          7.77,
+          6.99
+        ],
+        "after": [
+          8.9,
+          7.84,
+          7.02
+        ]
+      }
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-list",
+      "requestsPerSec": 11284,
+      "latencyAvg": 0.35,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 3,
+      "latencyP99_9": 16,
+      "latencyMax": 33,
+      "throughput": 37601280,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        11284,
+        11184
+      ],
+      "runsMin": 11184,
+      "runsMax": 11284,
+      "runsMedian": 11234,
+      "spread": 1.009,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.9,
+          7.84,
+          7.02
+        ],
+        "after": [
+          8.75,
+          7.83,
+          7.02
+        ]
+      }
+    },
+    {
+      "framework": "Hono",
+      "scenario": "db-insert",
+      "requestsPerSec": 14770,
+      "latencyAvg": 0.2,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 5,
+      "latencyMax": 16,
+      "throughput": 2569216,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        14652,
+        14770
+      ],
+      "runsMin": 14652,
+      "runsMax": 14770,
+      "runsMedian": 14711,
+      "spread": 1.008,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.75,
+          7.83,
+          7.02
+        ],
+        "after": [
+          8.37,
+          7.76,
+          7.01
+        ]
+      }
+    },
+    {
+      "framework": "Hono",
+      "scenario": "large-json",
+      "requestsPerSec": 2873,
+      "latencyAvg": 2.98,
+      "latencyP50": 3,
+      "latencyP90": 5,
+      "latencyP99": 10,
+      "latencyP99_9": 17,
+      "latencyMax": 21,
+      "throughput": 146997248,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        2873,
+        2823
+      ],
+      "runsMin": 2823,
+      "runsMax": 2873,
+      "runsMedian": 2848,
+      "spread": 1.018,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.37,
+          7.76,
+          7.01
+        ],
+        "after": [
+          8.42,
+          7.78,
+          7.02
+        ]
+      }
+    },
+    {
+      "framework": "Hono",
+      "scenario": "large-body",
+      "requestsPerSec": 6218,
+      "latencyAvg": 1.13,
+      "latencyP50": 1,
+      "latencyP90": 2,
+      "latencyP99": 4,
+      "latencyP99_9": 6,
+      "latencyMax": 10,
+      "throughput": 901376,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        6218,
+        5680
+      ],
+      "runsMin": 5680,
+      "runsMax": 6218,
+      "runsMedian": 5949,
+      "spread": 1.095,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.38,
+          7.79,
+          7.02
+        ],
+        "after": [
+          8.19,
+          7.76,
+          7.02
+        ]
+      }
+    },
+    {
+      "framework": "Hono",
+      "scenario": "streaming",
+      "requestsPerSec": 5522,
+      "latencyAvg": 1.3,
+      "latencyP50": 1,
+      "latencyP90": 3,
+      "latencyP99": 5,
+      "latencyP99_9": 8,
+      "latencyMax": 14,
+      "throughput": 362938368,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        4628,
+        5522
+      ],
+      "runsMin": 4628,
+      "runsMax": 5522,
+      "runsMedian": 5075,
+      "spread": 1.193,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.19,
+          7.76,
+          7.02
+        ],
+        "after": [
+          8.1,
+          7.74,
+          7.02
+        ]
+      }
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "hello-world",
+      "requestsPerSec": 17138,
+      "latencyAvg": 0.13,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 2,
+      "latencyP99_9": 5,
+      "latencyMax": 16,
+      "throughput": 3376128,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        17138,
+        17096
+      ],
+      "runsMin": 17096,
+      "runsMax": 17138,
+      "runsMedian": 17117,
+      "spread": 1.002,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.1,
+          7.74,
+          7.02
+        ],
+        "after": [
+          8.82,
+          7.91,
+          7.08
+        ]
+      }
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "json-serialization",
+      "requestsPerSec": 17104,
+      "latencyAvg": 0.13,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 5,
+      "latencyMax": 11,
+      "throughput": 8826880,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        17104,
+        15392
+      ],
+      "runsMin": 15392,
+      "runsMax": 17104,
+      "runsMedian": 16248,
+      "spread": 1.111,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.82,
+          7.91,
+          7.08
+        ],
+        "after": [
+          8.76,
+          7.92,
+          7.09
+        ]
+      }
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "path-params",
+      "requestsPerSec": 20352,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 3,
+      "latencyMax": 12,
+      "throughput": 4089344,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        20352,
+        17186
+      ],
+      "runsMin": 17186,
+      "runsMax": 20352,
+      "runsMedian": 18769,
+      "spread": 1.184,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.76,
+          7.92,
+          7.09
+        ],
+        "after": [
+          8.62,
+          7.9,
+          7.09
+        ]
+      }
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "query-params",
+      "requestsPerSec": 18880,
+      "latencyAvg": 0.1,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 2,
+      "latencyP99_9": 4,
+      "latencyMax": 11,
+      "throughput": 3832320,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        18880,
+        17744
+      ],
+      "runsMin": 17744,
+      "runsMax": 18880,
+      "runsMedian": 18312,
+      "spread": 1.064,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.62,
+          7.9,
+          7.09
+        ],
+        "after": [
+          8.73,
+          7.93,
+          7.11
+        ]
+      }
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "body-parsing",
+      "requestsPerSec": 17928,
+      "latencyAvg": 0.1,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 8,
+      "latencyMax": 19,
+      "throughput": 4391424,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        10780,
+        17928
+      ],
+      "runsMin": 10780,
+      "runsMax": 17928,
+      "runsMedian": 14354,
+      "spread": 1.663,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          9.15,
+          8.04,
+          7.15
+        ],
+        "after": [
+          8.74,
+          7.97,
+          7.13
+        ]
+      }
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 22448,
+      "latencyAvg": 0.08,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 7,
+      "latencyMax": 69,
+      "throughput": 5273600,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        22448,
+        19728
+      ],
+      "runsMin": 19728,
+      "runsMax": 22448,
+      "runsMedian": 21088,
+      "spread": 1.138,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.74,
+          7.97,
+          7.13
+        ],
+        "after": [
+          8.52,
+          7.94,
+          7.12
+        ]
+      }
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "db-list",
+      "requestsPerSec": 8121,
+      "latencyAvg": 0.61,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 3,
+      "latencyP99_9": 4,
+      "latencyMax": 10,
+      "throughput": 27582464,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        8121,
+        7772
+      ],
+      "runsMin": 7772,
+      "runsMax": 8121,
+      "runsMedian": 7946.5,
+      "spread": 1.045,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.52,
+          7.94,
+          7.12
+        ],
+        "after": [
+          8.08,
+          7.85,
+          7.1
+        ]
+      }
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "db-insert",
+      "requestsPerSec": 16430,
+      "latencyAvg": 0.14,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 3,
+      "latencyMax": 10,
+      "throughput": 3893248,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        15146,
+        16430
+      ],
+      "runsMin": 15146,
+      "runsMax": 16430,
+      "runsMedian": 15788,
+      "spread": 1.085,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.08,
+          7.85,
+          7.1
+        ],
+        "after": [
+          7.75,
+          7.79,
+          7.08
+        ]
+      }
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "large-json",
+      "requestsPerSec": 3273,
+      "latencyAvg": 2.68,
+      "latencyP50": 2,
+      "latencyP90": 4,
+      "latencyP99": 7,
+      "latencyP99_9": 10,
+      "latencyMax": 14,
+      "throughput": 167641088,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        3211,
+        3273
+      ],
+      "runsMin": 3211,
+      "runsMax": 3273,
+      "runsMedian": 3242,
+      "spread": 1.019,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.37,
+          7.71,
+          7.05
+        ],
+        "after": [
+          7.34,
+          7.7,
+          7.05
+        ]
+      }
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "large-body",
+      "requestsPerSec": 6422,
+      "latencyAvg": 1.02,
+      "latencyP50": 1,
+      "latencyP90": 2,
+      "latencyP99": 4,
+      "latencyP99_9": 7,
+      "latencyMax": 11,
+      "throughput": 1335808,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        6422,
+        6156
+      ],
+      "runsMin": 6156,
+      "runsMax": 6422,
+      "runsMedian": 6289,
+      "spread": 1.043,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.34,
+          7.7,
+          7.05
+        ],
+        "after": [
+          7.15,
+          7.65,
+          7.04
+        ]
+      }
+    },
+    {
+      "framework": "Fastify",
+      "scenario": "streaming",
+      "requestsPerSec": 8145,
+      "latencyAvg": 0.68,
+      "latencyP50": 1,
+      "latencyP90": 2,
+      "latencyP99": 4,
+      "latencyP99_9": 7,
+      "latencyMax": 10,
+      "throughput": 535232512,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        8145,
+        7770
+      ],
+      "runsMin": 7770,
+      "runsMax": 8145,
+      "runsMedian": 7957.5,
+      "spread": 1.048,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.15,
+          7.65,
+          7.04
+        ],
+        "after": [
+          6.98,
+          7.61,
+          7.03
+        ]
+      }
+    },
+    {
+      "framework": "Express",
+      "scenario": "hello-world",
+      "requestsPerSec": 14752,
+      "latencyAvg": 0.18,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 3,
+      "latencyMax": 11,
+      "throughput": 3850240,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        9796,
+        14752
+      ],
+      "runsMin": 9796,
+      "runsMax": 14752,
+      "runsMedian": 12274,
+      "spread": 1.506,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.66,
+          7.53,
+          7
+        ],
+        "after": [
+          6.45,
+          7.47,
+          6.99
+        ]
+      }
+    },
+    {
+      "framework": "Express",
+      "scenario": "json-serialization",
+      "requestsPerSec": 12988,
+      "latencyAvg": 0.25,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 4,
+      "latencyMax": 8,
+      "throughput": 7544832,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        12988,
+        11536
+      ],
+      "runsMin": 11536,
+      "runsMax": 12988,
+      "runsMedian": 12262,
+      "spread": 1.126,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.45,
+          7.47,
+          6.99
+        ],
+        "after": [
+          6.57,
+          7.48,
+          6.99
+        ]
+      }
+    },
+    {
+      "framework": "Express",
+      "scenario": "path-params",
+      "requestsPerSec": 14656,
+      "latencyAvg": 0.18,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 3,
+      "latencyMax": 12,
+      "throughput": 3884032,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        14656,
+        13924
+      ],
+      "runsMin": 13924,
+      "runsMax": 14656,
+      "runsMedian": 14290,
+      "spread": 1.053,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.57,
+          7.48,
+          6.99
+        ],
+        "after": [
+          6.36,
+          7.42,
+          6.97
+        ]
+      }
+    },
+    {
+      "framework": "Express",
+      "scenario": "query-params",
+      "requestsPerSec": 15368,
+      "latencyAvg": 0.16,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 3,
+      "latencyMax": 10,
+      "throughput": 4104192,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        13236,
+        15368
+      ],
+      "runsMin": 13236,
+      "runsMax": 15368,
+      "runsMedian": 14302,
+      "spread": 1.161,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.36,
+          7.42,
+          6.97
+        ],
+        "after": [
+          6.66,
+          7.46,
+          6.99
+        ]
+      }
+    },
+    {
+      "framework": "Express",
+      "scenario": "body-parsing",
+      "requestsPerSec": 9764,
+      "latencyAvg": 0.47,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 3,
+      "latencyP99_9": 9,
+      "latencyMax": 19,
+      "throughput": 3016704,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        9764,
+        9416
+      ],
+      "runsMin": 9416,
+      "runsMax": 9764,
+      "runsMedian": 9590,
+      "spread": 1.037,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.44,
+          7.41,
+          6.97
+        ],
+        "after": [
+          6.33,
+          7.37,
+          6.96
+        ]
+      }
+    },
+    {
+      "framework": "Express",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 10240,
+      "latencyAvg": 0.44,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 3,
+      "latencyMax": 12,
+      "throughput": 3060736,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        10240,
+        9928
+      ],
+      "runsMin": 9928,
+      "runsMax": 10240,
+      "runsMedian": 10084,
+      "spread": 1.031,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.33,
+          7.37,
+          6.96
+        ],
+        "after": [
+          6.22,
+          7.33,
+          6.95
+        ]
+      }
+    },
+    {
+      "framework": "Express",
+      "scenario": "db-list",
+      "requestsPerSec": 5278,
+      "latencyAvg": 1.49,
+      "latencyP50": 1,
+      "latencyP90": 3,
+      "latencyP99": 5,
+      "latencyP99_9": 7,
+      "latencyMax": 10,
+      "throughput": 18276352,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        5278,
+        5172
+      ],
+      "runsMin": 5172,
+      "runsMax": 5278,
+      "runsMedian": 5225,
+      "spread": 1.02,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.22,
+          7.33,
+          6.95
+        ],
+        "after": [
+          6.36,
+          7.34,
+          6.96
+        ]
+      }
+    },
+    {
+      "framework": "Express",
+      "scenario": "db-insert",
+      "requestsPerSec": 9332,
+      "latencyAvg": 0.49,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 3,
+      "latencyP99_9": 4,
+      "latencyMax": 8,
+      "throughput": 2808832,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        9280,
+        9332
+      ],
+      "runsMin": 9280,
+      "runsMax": 9332,
+      "runsMedian": 9306,
+      "spread": 1.006,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.36,
+          7.34,
+          6.96
+        ],
+        "after": [
+          6.25,
+          7.3,
+          6.95
+        ]
+      }
+    },
+    {
+      "framework": "Express",
+      "scenario": "large-json",
+      "requestsPerSec": 2419,
+      "latencyAvg": 3.61,
+      "latencyP50": 3,
+      "latencyP90": 5,
+      "latencyP99": 9,
+      "latencyP99_9": 11,
+      "latencyMax": 11,
+      "throughput": 124059648,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        2419,
+        1646
+      ],
+      "runsMin": 1646,
+      "runsMax": 2419,
+      "runsMedian": 2032.5,
+      "spread": 1.47,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.07,
+          7.24,
+          6.93
+        ],
+        "after": [
+          6.07,
+          7.22,
+          6.92
+        ]
+      }
+    },
+    {
+      "framework": "Express",
+      "scenario": "large-body",
+      "requestsPerSec": 4844,
+      "latencyAvg": 1.67,
+      "latencyP50": 1,
+      "latencyP90": 3,
+      "latencyP99": 6,
+      "latencyP99_9": 11,
+      "latencyMax": 13,
+      "throughput": 1317376,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        4844,
+        4452.5
+      ],
+      "runsMin": 4452.5,
+      "runsMax": 4844,
+      "runsMedian": 4648.25,
+      "spread": 1.088,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.07,
+          7.22,
+          6.92
+        ],
+        "after": [
+          6.38,
+          7.27,
+          6.94
+        ]
+      }
+    },
+    {
+      "framework": "Express",
+      "scenario": "streaming",
+      "requestsPerSec": 8855,
+      "latencyAvg": 0.57,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 3,
+      "latencyP99_9": 12,
+      "latencyMax": 44,
+      "throughput": 582156288,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        8855,
+        8665
+      ],
+      "runsMin": 8665,
+      "runsMax": 8855,
+      "runsMedian": 8760,
+      "spread": 1.022,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.38,
+          7.27,
+          6.94
+        ],
+        "after": [
+          6.27,
+          7.23,
+          6.93
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "hello-world",
+      "requestsPerSec": 12208,
+      "latencyAvg": 0.29,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 3,
+      "latencyMax": 9,
+      "throughput": 3185664,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        9400,
+        12208
+      ],
+      "runsMin": 9400,
+      "runsMax": 12208,
+      "runsMedian": 10804,
+      "spread": 1.299,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.25,
+          7.21,
+          6.92
+        ],
+        "after": [
+          6.15,
+          7.17,
+          6.91
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "json-serialization",
+      "requestsPerSec": 11604,
+      "latencyAvg": 0.33,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 4,
+      "latencyMax": 12,
+      "throughput": 6742016,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        11604,
+        11576
+      ],
+      "runsMin": 11576,
+      "runsMax": 11604,
+      "runsMedian": 11590,
+      "spread": 1.002,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.15,
+          7.17,
+          6.91
+        ],
+        "after": [
+          5.9,
+          7.1,
+          6.89
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "path-params",
+      "requestsPerSec": 13676,
+      "latencyAvg": 0.2,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 3,
+      "latencyMax": 11,
+      "throughput": 3624960,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        13676,
+        13524
+      ],
+      "runsMin": 13524,
+      "runsMax": 13676,
+      "runsMedian": 13600,
+      "spread": 1.011,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.9,
+          7.1,
+          6.89
+        ],
+        "after": [
+          5.66,
+          7.04,
+          6.86
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "query-params",
+      "requestsPerSec": 13480,
+      "latencyAvg": 0.21,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 9,
+      "latencyMax": 13,
+      "throughput": 3599360,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        12308,
+        13480
+      ],
+      "runsMin": 12308,
+      "runsMax": 13480,
+      "runsMedian": 12894,
+      "spread": 1.095,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.66,
+          7.04,
+          6.86
+        ],
+        "after": [
+          5.61,
+          7,
+          6.85
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "body-parsing",
+      "requestsPerSec": 6084,
+      "latencyAvg": 1.13,
+      "latencyP50": 1,
+      "latencyP90": 2,
+      "latencyP99": 4,
+      "latencyP99_9": 17,
+      "latencyMax": 25,
+      "throughput": 1910272,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        5480,
+        6084
+      ],
+      "runsMin": 5480,
+      "runsMax": 6084,
+      "runsMedian": 5782,
+      "spread": 1.11,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.48,
+          6.95,
+          6.84
+        ],
+        "after": [
+          5.6,
+          6.95,
+          6.84
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 6744,
+      "latencyAvg": 0.97,
+      "latencyP50": 1,
+      "latencyP90": 2,
+      "latencyP99": 4,
+      "latencyP99_9": 7,
+      "latencyMax": 14,
+      "throughput": 2016768,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        6744,
+        6314
+      ],
+      "runsMin": 6314,
+      "runsMax": 6744,
+      "runsMedian": 6529,
+      "spread": 1.068,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.6,
+          6.95,
+          6.84
+        ],
+        "after": [
+          5.55,
+          6.92,
+          6.83
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "db-list",
+      "requestsPerSec": 3813,
+      "latencyAvg": 2.11,
+      "latencyP50": 2,
+      "latencyP90": 4,
+      "latencyP99": 8,
+      "latencyP99_9": 14,
+      "latencyMax": 17,
+      "throughput": 13197312,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        3783,
+        3813
+      ],
+      "runsMin": 3783,
+      "runsMax": 3813,
+      "runsMedian": 3798,
+      "spread": 1.008,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.55,
+          6.92,
+          6.83
+        ],
+        "after": [
+          5.51,
+          6.89,
+          6.81
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "db-insert",
+      "requestsPerSec": 8360,
+      "latencyAvg": 0.58,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 3,
+      "latencyP99_9": 8,
+      "latencyMax": 10,
+      "throughput": 2557952,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        7831,
+        8360
+      ],
+      "runsMin": 7831,
+      "runsMax": 8360,
+      "runsMedian": 8095.5,
+      "spread": 1.068,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.39,
+          6.84,
+          6.8
+        ],
+        "after": [
+          5.36,
+          6.81,
+          6.79
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "large-json",
+      "requestsPerSec": 2315,
+      "latencyAvg": 3.83,
+      "latencyP50": 3,
+      "latencyP90": 6,
+      "latencyP99": 10,
+      "latencyP99_9": 14,
+      "latencyMax": 18,
+      "throughput": 118751232,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        2234,
+        2315
+      ],
+      "runsMin": 2234,
+      "runsMax": 2315,
+      "runsMedian": 2274.5,
+      "spread": 1.036,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.36,
+          6.81,
+          6.79
+        ],
+        "after": [
+          5.33,
+          6.78,
+          6.78
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "large-body",
+      "requestsPerSec": 2562,
+      "latencyAvg": 3.4,
+      "latencyP50": 3,
+      "latencyP90": 5,
+      "latencyP99": 18,
+      "latencyP99_9": 64,
+      "latencyMax": 124,
+      "throughput": 709632,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        2331.5,
+        2562
+      ],
+      "runsMin": 2331.5,
+      "runsMax": 2562,
+      "runsMedian": 2446.75,
+      "spread": 1.099,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.33,
+          6.78,
+          6.78
+        ],
+        "after": [
+          5.54,
+          6.8,
+          6.78
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Express",
+      "scenario": "streaming",
+      "requestsPerSec": 6920,
+      "latencyAvg": 0.92,
+      "latencyP50": 1,
+      "latencyP90": 2,
+      "latencyP99": 4,
+      "latencyP99_9": 8,
+      "latencyMax": 13,
+      "throughput": 454819840,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        6832,
+        6920
+      ],
+      "runsMin": 6832,
+      "runsMax": 6920,
+      "runsMedian": 6876,
+      "spread": 1.013,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.54,
+          6.8,
+          6.78
+        ],
+        "after": [
+          5.5,
+          6.77,
+          6.77
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "hello-world",
+      "requestsPerSec": 17094,
+      "latencyAvg": 0.13,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 7,
+      "latencyMax": 56,
+      "throughput": 3366912,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        17094,
+        7483
+      ],
+      "runsMin": 7483,
+      "runsMax": 17094,
+      "runsMedian": 12288.5,
+      "spread": 2.284,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.62,
+          6.77,
+          6.77
+        ],
+        "after": [
+          17.5,
+          9.21,
+          7.64
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "json-serialization",
+      "requestsPerSec": 23296,
+      "latencyAvg": 0.03,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 12025856,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        23296,
+        20048
+      ],
+      "runsMin": 20048,
+      "runsMax": 23296,
+      "runsMedian": 21672,
+      "spread": 1.162,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          17.5,
+          9.21,
+          7.64
+        ],
+        "after": [
+          16.58,
+          9.16,
+          7.63
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "path-params",
+      "requestsPerSec": 26656,
+      "latencyAvg": 0.03,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 5359616,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        24728,
+        26656
+      ],
+      "runsMin": 24728,
+      "runsMax": 26656,
+      "runsMedian": 25692,
+      "spread": 1.078,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          15.41,
+          9.04,
+          7.59
+        ],
+        "after": [
+          14.9,
+          9.04,
+          7.6
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "query-params",
+      "requestsPerSec": 28112,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 1,
+      "latencyMax": 10,
+      "throughput": 5707776,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        27520,
+        28112
+      ],
+      "runsMin": 27520,
+      "runsMax": 28112,
+      "runsMedian": 27816,
+      "spread": 1.022,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          14.9,
+          9.04,
+          7.6
+        ],
+        "after": [
+          13.94,
+          8.94,
+          7.57
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "body-parsing",
+      "requestsPerSec": 18848,
+      "latencyAvg": 0.05,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 2,
+      "latencyMax": 8,
+      "throughput": 4712448,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        18512,
+        18848
+      ],
+      "runsMin": 18512,
+      "runsMax": 18848,
+      "runsMedian": 18680,
+      "spread": 1.018,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          13.94,
+          8.94,
+          7.57
+        ],
+        "after": [
+          12.91,
+          8.81,
+          7.53
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 21432,
+      "latencyAvg": 0.03,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 5038080,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        21432,
+        18752
+      ],
+      "runsMin": 18752,
+      "runsMax": 21432,
+      "runsMedian": 20092,
+      "spread": 1.143,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          12.91,
+          8.81,
+          7.53
+        ],
+        "after": [
+          12.19,
+          8.73,
+          7.51
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "db-list",
+      "requestsPerSec": 8808,
+      "latencyAvg": 0.48,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 4,
+      "latencyMax": 9,
+      "throughput": 29917184,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        8424,
+        8808
+      ],
+      "runsMin": 8424,
+      "runsMax": 8808,
+      "runsMedian": 8616,
+      "spread": 1.046,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          12.19,
+          8.73,
+          7.51
+        ],
+        "after": [
+          11.54,
+          8.65,
+          7.49
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "db-insert",
+      "requestsPerSec": 15558,
+      "latencyAvg": 0.11,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 3,
+      "latencyMax": 8,
+      "throughput": 3764224,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        15208,
+        15558
+      ],
+      "runsMin": 15208,
+      "runsMax": 15558,
+      "runsMedian": 15383,
+      "spread": 1.023,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          11.25,
+          8.64,
+          7.5
+        ],
+        "after": [
+          10.67,
+          8.56,
+          7.48
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "large-json",
+      "requestsPerSec": 3733,
+      "latencyAvg": 2.34,
+      "latencyP50": 2,
+      "latencyP90": 4,
+      "latencyP99": 5,
+      "latencyP99_9": 10,
+      "latencyMax": 11,
+      "throughput": 191234048,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        3529,
+        3733
+      ],
+      "runsMin": 3529,
+      "runsMax": 3733,
+      "runsMedian": 3631,
+      "spread": 1.058,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          10.67,
+          8.56,
+          7.48
+        ],
+        "after": [
+          9.98,
+          8.45,
+          7.44
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "large-body",
+      "requestsPerSec": 6562,
+      "latencyAvg": 1.19,
+      "latencyP50": 1,
+      "latencyP90": 2,
+      "latencyP99": 3,
+      "latencyP99_9": 5,
+      "latencyMax": 9,
+      "throughput": 1397760,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        6562,
+        5900
+      ],
+      "runsMin": 5900,
+      "runsMax": 6562,
+      "runsMedian": 6231,
+      "spread": 1.112,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          9.98,
+          8.45,
+          7.44
+        ],
+        "after": [
+          9.42,
+          8.36,
+          7.42
+        ]
+      }
+    },
+    {
+      "framework": "NestJS Fastify",
+      "scenario": "streaming",
+      "requestsPerSec": 8443,
+      "latencyAvg": 0.58,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 5,
+      "latencyP99_9": 7,
+      "latencyMax": 9,
+      "throughput": 554762240,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        8443,
+        4960
+      ],
+      "runsMin": 4960,
+      "runsMax": 8443,
+      "runsMedian": 6701.5,
+      "spread": 1.702,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          9.42,
+          8.36,
+          7.42
+        ],
+        "after": [
+          9.07,
+          8.3,
+          7.4
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "hello-world",
+      "requestsPerSec": 48992,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 7251968,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        35884,
+        48992
+      ],
+      "runsMin": 35884,
+      "runsMax": 48992,
+      "runsMedian": 42438,
+      "spread": 1.365,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.5,
+          8.2,
+          7.37
+        ],
+        "after": [
+          8.06,
+          8.11,
+          7.34
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "json-serialization",
+      "requestsPerSec": 47216,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 9,
+      "throughput": 22044672,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        47216,
+        43616
+      ],
+      "runsMin": 43616,
+      "runsMax": 47216,
+      "runsMedian": 45416,
+      "spread": 1.083,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          8.06,
+          8.11,
+          7.34
+        ],
+        "after": [
+          7.49,
+          7.99,
+          7.31
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "path-params",
+      "requestsPerSec": 49728,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 7557120,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        48560,
+        49728
+      ],
+      "runsMin": 48560,
+      "runsMax": 49728,
+      "runsMedian": 49144,
+      "spread": 1.024,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.49,
+          7.99,
+          7.31
+        ],
+        "after": [
+          7.13,
+          7.91,
+          7.28
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "query-params",
+      "requestsPerSec": 42944,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 4,
+      "latencyMax": 26,
+      "throughput": 6615040,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        34364,
+        42944
+      ],
+      "runsMin": 34364,
+      "runsMax": 42944,
+      "runsMedian": 38654,
+      "spread": 1.25,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          7.13,
+          7.91,
+          7.28
+        ],
+        "after": [
+          6.8,
+          7.83,
+          7.26
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "body-parsing",
+      "requestsPerSec": 44192,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 7,
+      "throughput": 8664064,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        37700,
+        44192
+      ],
+      "runsMin": 37700,
+      "runsMax": 44192,
+      "runsMedian": 40946,
+      "spread": 1.172,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.58,
+          7.77,
+          7.24
+        ],
+        "after": [
+          6.21,
+          7.67,
+          7.21
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 47600,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 14,
+      "throughput": 8854528,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        39248,
+        47600
+      ],
+      "runsMin": 39248,
+      "runsMax": 47600,
+      "runsMedian": 43424,
+      "spread": 1.213,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.21,
+          7.67,
+          7.21
+        ],
+        "after": [
+          5.79,
+          7.56,
+          7.17
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "db-list",
+      "requestsPerSec": 27744,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 1,
+      "latencyMax": 7,
+      "throughput": 92864512,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        25432,
+        27744
+      ],
+      "runsMin": 25432,
+      "runsMax": 27744,
+      "runsMedian": 26588,
+      "spread": 1.091,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.79,
+          7.56,
+          7.17
+        ],
+        "after": [
+          5.57,
+          7.48,
+          7.14
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "db-insert",
+      "requestsPerSec": 31616,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 2,
+      "latencyMax": 9,
+      "throughput": 5943296,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        31616,
+        31120
+      ],
+      "runsMin": 31120,
+      "runsMax": 31616,
+      "runsMedian": 31368,
+      "spread": 1.016,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.57,
+          7.48,
+          7.14
+        ],
+        "after": [
+          5.36,
+          7.41,
+          7.12
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "large-json",
+      "requestsPerSec": 5686,
+      "latencyAvg": 1.31,
+      "latencyP50": 1,
+      "latencyP90": 2,
+      "latencyP99": 3,
+      "latencyP99_9": 6,
+      "latencyMax": 11,
+      "throughput": 291110912,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        5356,
+        5686
+      ],
+      "runsMin": 5356,
+      "runsMax": 5686,
+      "runsMedian": 5521,
+      "spread": 1.062,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.17,
+          7.33,
+          7.1
+        ],
+        "after": [
+          4.92,
+          7.25,
+          7.07
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "large-body",
+      "requestsPerSec": 9268,
+      "latencyAvg": 0.51,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 3,
+      "latencyP99_9": 12,
+      "latencyMax": 45,
+      "throughput": 1473536,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        8721,
+        9268
+      ],
+      "runsMin": 8721,
+      "runsMax": 9268,
+      "runsMedian": 8994.5,
+      "spread": 1.063,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          4.92,
+          7.25,
+          7.07
+        ],
+        "after": [
+          5.01,
+          7.23,
+          7.06
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "scenario": "streaming",
+      "requestsPerSec": 10540,
+      "latencyAvg": 0.37,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 3,
+      "latencyMax": 10,
+      "throughput": 692846592,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        8311,
+        10540
+      ],
+      "runsMin": 8311,
+      "runsMax": 10540,
+      "runsMedian": 9425.5,
+      "spread": 1.268,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.01,
+          7.23,
+          7.06
+        ],
+        "after": [
+          6.21,
+          7.44,
+          7.13
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "hello-world",
+      "requestsPerSec": 34636,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 10,
+      "throughput": 5126144,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        34636,
+        33956
+      ],
+      "runsMin": 33956,
+      "runsMax": 34636,
+      "runsMedian": 34296,
+      "spread": 1.02,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.21,
+          7.44,
+          7.13
+        ],
+        "after": [
+          6.35,
+          7.45,
+          7.14
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "json-serialization",
+      "requestsPerSec": 29924,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 13971456,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        23448,
+        29924
+      ],
+      "runsMin": 23448,
+      "runsMax": 29924,
+      "runsMedian": 26686,
+      "spread": 1.276,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.24,
+          7.41,
+          7.13
+        ],
+        "after": [
+          6.06,
+          7.35,
+          7.11
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "path-params",
+      "requestsPerSec": 38688,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 7,
+      "throughput": 5881856,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        38688,
+        38172
+      ],
+      "runsMin": 38172,
+      "runsMax": 38688,
+      "runsMedian": 38430,
+      "spread": 1.014,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          6.06,
+          7.35,
+          7.11
+        ],
+        "after": [
+          5.9,
+          7.29,
+          7.09
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "query-params",
+      "requestsPerSec": 47568,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 9,
+      "throughput": 7324672,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        47568,
+        47120
+      ],
+      "runsMin": 47120,
+      "runsMax": 47568,
+      "runsMedian": 47344,
+      "spread": 1.01,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.9,
+          7.29,
+          7.09
+        ],
+        "after": [
+          5.66,
+          7.22,
+          7.07
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "body-parsing",
+      "requestsPerSec": 51696,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 9,
+      "throughput": 10133504,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        51696,
+        41280
+      ],
+      "runsMin": 41280,
+      "runsMax": 51696,
+      "runsMedian": 46488,
+      "spread": 1.252,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.66,
+          7.22,
+          7.07
+        ],
+        "after": [
+          5.45,
+          7.15,
+          7.04
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 50896,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 9,
+      "throughput": 9469952,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        50896,
+        47536
+      ],
+      "runsMin": 47536,
+      "runsMax": 50896,
+      "runsMedian": 49216,
+      "spread": 1.071,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.33,
+          7.1,
+          7.02
+        ],
+        "after": [
+          5.23,
+          7.05,
+          7.01
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-list",
+      "requestsPerSec": 31904,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 106790912,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        31904,
+        26568
+      ],
+      "runsMin": 26568,
+      "runsMax": 31904,
+      "runsMedian": 29236,
+      "spread": 1.201,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.23,
+          7.05,
+          7.01
+        ],
+        "after": [
+          5.21,
+          7.01,
+          6.99
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "db-insert",
+      "requestsPerSec": 40000,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 7561216,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        38544,
+        40000
+      ],
+      "runsMin": 38544,
+      "runsMax": 40000,
+      "runsMedian": 39272,
+      "spread": 1.038,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.21,
+          7.01,
+          6.99
+        ],
+        "after": [
+          5.27,
+          7,
+          6.99
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "large-json",
+      "requestsPerSec": 5758,
+      "latencyAvg": 1.29,
+      "latencyP50": 1,
+      "latencyP90": 2,
+      "latencyP99": 3,
+      "latencyP99_9": 5,
+      "latencyMax": 10,
+      "throughput": 294780928,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        5248,
+        5758
+      ],
+      "runsMin": 5248,
+      "runsMax": 5758,
+      "runsMedian": 5503,
+      "spread": 1.097,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          5.27,
+          7,
+          6.99
+        ],
+        "after": [
+          5.25,
+          6.96,
+          6.98
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "large-body",
+      "requestsPerSec": 12884,
+      "latencyAvg": 0.19,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 1,
+      "latencyP99_9": 2,
+      "latencyMax": 10,
+      "throughput": 2048000,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        12884,
+        11556
+      ],
+      "runsMin": 11556,
+      "runsMax": 12884,
+      "runsMedian": 12220,
+      "spread": 1.115,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          4.91,
+          6.86,
+          6.94
+        ],
+        "after": [
+          4.84,
+          6.82,
+          6.92
+        ]
+      }
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "scenario": "streaming",
+      "requestsPerSec": 10828,
+      "latencyAvg": 0.33,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 3,
+      "latencyMax": 9,
+      "throughput": 711720960,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        10828,
+        10400
+      ],
+      "runsMin": 10400,
+      "runsMax": 10828,
+      "runsMedian": 10614,
+      "spread": 1.041,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          4.84,
+          6.82,
+          6.92
+        ],
+        "after": [
+          4.69,
+          6.75,
+          6.9
+        ]
+      }
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "hello-world",
+      "requestsPerSec": 42720,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 7731200,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        42720,
+        40480
+      ],
+      "runsMin": 40480,
+      "runsMax": 42720,
+      "runsMedian": 41600,
+      "spread": 1.055,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          4.69,
+          6.75,
+          6.9
+        ],
+        "after": [
+          4.63,
+          6.71,
+          6.88
+        ]
+      }
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "json-serialization",
+      "requestsPerSec": 33708,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 9,
+      "throughput": 16852992,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        31040,
+        33708
+      ],
+      "runsMin": 31040,
+      "runsMax": 33708,
+      "runsMedian": 32374,
+      "spread": 1.086,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          4.63,
+          6.71,
+          6.88
+        ],
+        "after": [
+          4.58,
+          6.66,
+          6.87
+        ]
+      }
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "path-params",
+      "requestsPerSec": 42368,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 7839744,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        42368,
+        41008
+      ],
+      "runsMin": 41008,
+      "runsMax": 42368,
+      "runsMedian": 41688,
+      "spread": 1.033,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          4.7,
+          6.65,
+          6.86
+        ],
+        "after": [
+          4.56,
+          6.59,
+          6.84
+        ]
+      }
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "query-params",
+      "requestsPerSec": 38848,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 7264256,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        36816,
+        38848
+      ],
+      "runsMin": 36816,
+      "runsMax": 38848,
+      "runsMedian": 37832,
+      "spread": 1.055,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          4.56,
+          6.59,
+          6.84
+        ],
+        "after": [
+          4.44,
+          6.53,
+          6.81
+        ]
+      }
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "body-parsing",
+      "requestsPerSec": 27184,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 6225920,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        25992,
+        27184
+      ],
+      "runsMin": 25992,
+      "runsMax": 27184,
+      "runsMedian": 26588,
+      "spread": 1.046,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          4.44,
+          6.53,
+          6.81
+        ],
+        "after": [
+          4.32,
+          6.47,
+          6.79
+        ]
+      }
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "db-sqlite",
+      "requestsPerSec": 31560,
+      "latencyAvg": 0.01,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 0,
+      "latencyP99_9": 1,
+      "latencyMax": 8,
+      "throughput": 6909952,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        31560,
+        29712
+      ],
+      "runsMin": 29712,
+      "runsMax": 31560,
+      "runsMedian": 30636,
+      "spread": 1.062,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          4.32,
+          6.47,
+          6.79
+        ],
+        "after": [
+          4.21,
+          6.41,
+          6.77
+        ]
+      }
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "db-list",
+      "requestsPerSec": 8563,
+      "latencyAvg": 0.55,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 3,
+      "latencyP99_9": 4,
+      "latencyMax": 10,
+      "throughput": 28950528,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        8563,
+        8461
+      ],
+      "runsMin": 8461,
+      "runsMax": 8563,
+      "runsMedian": 8512,
+      "spread": 1.012,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          3.96,
+          6.32,
+          6.73
+        ],
+        "after": [
+          3.96,
+          6.28,
+          6.72
+        ]
+      }
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "db-insert",
+      "requestsPerSec": 21568,
+      "latencyAvg": 0.02,
+      "latencyP50": 0,
+      "latencyP90": 0,
+      "latencyP99": 1,
+      "latencyP99_9": 1,
+      "latencyMax": 10,
+      "throughput": 4769792,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        19816,
+        21568
+      ],
+      "runsMin": 19816,
+      "runsMax": 21568,
+      "runsMedian": 20692,
+      "spread": 1.088,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          3.96,
+          6.28,
+          6.72
+        ],
+        "after": [
+          3.88,
+          6.23,
+          6.7
+        ]
+      }
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "large-json",
+      "requestsPerSec": 3946.5,
+      "latencyAvg": 1.98,
+      "latencyP50": 2,
+      "latencyP90": 3,
+      "latencyP99": 6,
+      "latencyP99_9": 8,
+      "latencyMax": 10,
+      "throughput": 202047488,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        3946.5,
+        3151
+      ],
+      "runsMin": 3151,
+      "runsMax": 3946.5,
+      "runsMedian": 3548.75,
+      "spread": 1.252,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          3.88,
+          6.23,
+          6.7
+        ],
+        "after": [
+          3.73,
+          6.16,
+          6.67
+        ]
+      }
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "large-body",
+      "requestsPerSec": 8672,
+      "latencyAvg": 0.5,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 4,
+      "latencyMax": 9,
+      "throughput": 1665536,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        8672,
+        8277
+      ],
+      "runsMin": 8277,
+      "runsMax": 8672,
+      "runsMedian": 8474.5,
+      "spread": 1.048,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          3.73,
+          6.16,
+          6.67
+        ],
+        "after": [
+          3.99,
+          6.17,
+          6.67
+        ]
+      }
+    },
+    {
+      "framework": "Raw node:http",
+      "scenario": "streaming",
+      "requestsPerSec": 12532,
+      "latencyAvg": 0.21,
+      "latencyP50": 0,
+      "latencyP90": 1,
+      "latencyP99": 2,
+      "latencyP99_9": 3,
+      "latencyMax": 11,
+      "throughput": 823394304,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "runs": [
+        11536,
+        12532
+      ],
+      "runsMin": 11536,
+      "runsMax": 12532,
+      "runsMedian": 12034,
+      "spread": 1.086,
+      "connections": 10,
+      "pipelining": 1,
+      "loadAvg": {
+        "before": [
+          3.99,
+          6.17,
+          6.67
+        ],
+        "after": [
+          3.75,
+          6.09,
+          6.64
+        ]
+      }
+    }
+  ],
+  "coldStarts": [
+    {
+      "framework": "Orbit",
+      "coldStart": 110,
+      "rssIdle": 22.2,
+      "rssLoaded": 68.1,
+      "version": "orbit-core 0.3.2 + orbit-common 0.2.1"
+    },
+    {
+      "framework": "Elysia",
+      "coldStart": 224,
+      "rssIdle": 28,
+      "rssLoaded": 70.5,
+      "version": "elysia 1.4.34"
+    },
+    {
+      "framework": "Hono",
+      "coldStart": 112,
+      "rssIdle": 19.8,
+      "rssLoaded": 63.5,
+      "version": "hono 4.13.28"
+    },
+    {
+      "framework": "Fastify",
+      "coldStart": 512,
+      "rssIdle": 67.2,
+      "rssLoaded": 196.1,
+      "version": "fastify 5.12.10"
+    },
+    {
+      "framework": "Express",
+      "coldStart": 313,
+      "rssIdle": 58.8,
+      "rssLoaded": 125.7,
+      "version": "express 5.3.0"
+    },
+    {
+      "framework": "NestJS Express",
+      "coldStart": 1121,
+      "rssIdle": 92.7,
+      "rssLoaded": 214.2,
+      "version": "nestjs 12.7.6 + express 5.3.0"
+    },
+    {
+      "framework": "NestJS Fastify",
+      "coldStart": 1123,
+      "rssIdle": 98.7,
+      "rssLoaded": 245.6,
+      "version": "nestjs 12.7.6 + fastify 5.12.10"
+    },
+    {
+      "framework": "Raw Bun.serve (fetch)",
+      "coldStart": 328,
+      "rssIdle": 12.6,
+      "rssLoaded": 55.2,
+      "version": "Bun.serve fetch handler"
+    },
+    {
+      "framework": "Raw Bun.serve (routes)",
+      "coldStart": 105,
+      "rssIdle": 12.4,
+      "rssLoaded": 59.2,
+      "version": "Bun.serve routes table"
+    },
+    {
+      "framework": "Raw node:http",
+      "coldStart": 220,
+      "rssIdle": 52.8,
+      "rssLoaded": 165,
+      "version": "node:http + node:sqlite"
+    }
+  ]
+}
