@@ -147,6 +147,96 @@ describe('migrateFile', () => {
     expect(readFileSync(mainPath, 'utf-8')).toContain('OrbitFactory.create');
   });
 
+  test('preserves supported NestJS features: setGlobalPrefix, host routing, forwardRef, pipe shorthand', () => {
+    const dir = makeNestProject();
+    const mainPath = join(dir, 'src', 'main.ts');
+    writeFileSync(mainPath, [
+      "import 'reflect-metadata';",
+      "import { NestFactory } from '@nestjs/core';",
+      'async function bootstrap() {',
+      '  const app = await NestFactory.create(AppModule);',
+      "  app.setGlobalPrefix('api', { exclude: ['health'] });",
+      '  await app.listen(3000);',
+      '}',
+      'bootstrap();',
+    ].join('\n'));
+    const mainResult = migrateFile(mainPath, dir);
+    const mainAfter = readFileSync(mainPath, 'utf-8');
+    expect(mainAfter).toContain("app.setGlobalPrefix('api', { exclude: ['health'] });");
+    expect(mainAfter).toContain('OrbitFactory.create(AppModule)');
+    expect(mainResult.warnings.some(w => w.includes('setGlobalPrefix'))).toBe(false);
+
+    const diPath = join(dir, 'src', 'cats.service.ts');
+    writeFileSync(diPath, [
+      "import { Inject, Injectable, forwardRef } from '@nestjs/common';",
+      "import { CatsService } from './cats.service';",
+      '@Injectable()',
+      'export class CatsService {',
+      '  constructor(@Inject(forwardRef(() => CatsService)) private readonly cats: CatsService) {}',
+      '}',
+    ].join('\n'));
+    const diResult = migrateFile(diPath, dir);
+    const diAfter = readFileSync(diPath, 'utf-8');
+    expect(diAfter).toContain("import { Inject, Injectable, forwardRef } from '@galaxy-stack/orbit-core';");
+    expect(diAfter).toContain('@Inject(forwardRef(() => CatsService))');
+    expect(diResult.warnings).toHaveLength(0);
+
+    const hostPath = join(dir, 'src', 'stats.controller.ts');
+    writeFileSync(hostPath, [
+      "import { Controller, Get, HostParam, Body } from '@nestjs/common';",
+      "@Controller({ host: ':sub.example.com', path: 'stats' })",
+      'export class StatsController {',
+      "  @Get({ path: 'summary', host: 'api.example.com' })",
+      "  summary(@HostParam('sub') sub: string) { return sub; }",
+      "  @Post('typed') typed(@Body({ pipes: [], schema: createSchema }) body: unknown) { return body; }",
+      '}',
+    ].join('\n'));
+    const hostResult = migrateFile(hostPath, dir);
+    const hostAfter = readFileSync(hostPath, 'utf-8');
+    expect(hostAfter).toContain("import { Controller, Get, HostParam } from '@galaxy-stack/orbit-core';");
+    expect(hostAfter).toContain("import { Body } from '@galaxy-stack/orbit-common';");
+    expect(hostAfter).toContain("@Controller({ host: ':sub.example.com', path: 'stats' })");
+    expect(hostAfter).toContain("@Get({ path: 'summary', host: 'api.example.com' })");
+    expect(hostAfter).toContain('@Body({ pipes: [], schema: createSchema })');
+    expect(hostResult.warnings).toHaveLength(0);
+  });
+
+  test('migrates throttler imports, preserves supported options and warns about semantic gaps', () => {
+    const dir = makeNestProject();
+    const throttlerPath = join(dir, 'src', 'app.module.ts');
+    writeFileSync(throttlerPath, [
+      "import { Module } from '@nestjs/common';",
+      "import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';",
+      '@Module({',
+      '  imports: [',
+      '    ThrottlerModule.forRoot([',
+      "      { name: 'short', ttl: 1000, limit: 3, blockDuration: 5000, ipv6SubnetPrefix: 64 },",
+      '    ]),',
+      '    ThrottlerModule.forRootAsync({ useFactory: () => ({ throttlers: [{ limit: 10, ttl: 60000 }], setHeaders: false }) }),',
+      '  ],',
+      '  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],',
+      '})',
+      'export class AppModule {}',
+    ].join('\n'));
+    const result = migrateFile(throttlerPath, dir);
+    const after = readFileSync(throttlerPath, 'utf-8');
+    expect(after).toContain("import { ThrottlerModule, ThrottlerGuard } from '@galaxy-stack/orbit-throttler';");
+    expect(after).toContain("import { Module } from '@galaxy-stack/orbit-core';");
+    // Array form, blockDuration, ipv6SubnetPrefix and forRootAsync are preserved as-is.
+    expect(after).toContain("{ name: 'short', ttl: 1000, limit: 3, blockDuration: 5000, ipv6SubnetPrefix: 64 }");
+    expect(after).toContain('ThrottlerModule.forRootAsync({ useFactory: () => ({ throttlers: [{ limit: 10, ttl: 60000 }], setHeaders: false }) })');
+    // Genuine semantic gaps are reported: ms -> seconds and unsupported setHeaders.
+    expect(result.warnings.some(w => w.includes('Throttler time units') && w.includes('ttl: 1000 (→ 1 s)') && w.includes('blockDuration: 5000 (→ 5 s)'))).toBe(true);
+    expect(result.warnings.some(w => w.includes('ttl: 60000 (→ 60 s)'))).toBe(true);
+    expect(result.warnings.some(w => w.includes('Throttler setHeaders is not supported'))).toBe(true);
+    // Re-running the migration does not re-report migrated code as newly broken.
+    const second = migrateFile(throttlerPath, dir, { skipBackup: true });
+    expect(second.changes).toHaveLength(0);
+    // The already-migrated file still carries ms-looking values (60000), so the
+    // gap warning stays visible until the values are converted.
+    expect(second.warnings.some(w => w.includes('ttl: 60000 (→ 60 s)'))).toBe(true);
+  });
+
   test('reports TypeORM and remaining bcrypt usage as warnings', () => {
     const dir = makeNestProject();
     const modulePath = join(dir, 'src', 'app.module.ts');
@@ -176,8 +266,8 @@ describe('migratePackageJson', () => {
     expect(pkg.dependencies['@nestjs/platform-express']).toBeUndefined();
     // TypeORM has no drop-in Orbit export: the dependency is kept for manual review.
     expect(pkg.dependencies['@nestjs/typeorm']).toBe('^10.0.0');
-    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.3.2');
-    expect(pkg.dependencies['@galaxy-stack/orbit-common']).toBe('^0.2.1');
+    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.4.0');
+    expect(pkg.dependencies['@galaxy-stack/orbit-common']).toBe('^0.3.0');
     expect(pkg.dependencies['@galaxy-stack/orbit-platform-bun']).toBe('latest');
     expect(pkg.dependencies['@galaxy-stack/orbit-auth']).toBe('latest');
     expect(pkg.dependencies['@nestjs/jwt']).toBeUndefined();
@@ -242,8 +332,8 @@ describe('migratePackageJson', () => {
     expect(pkg.dependencies['@galaxy-stack/orbit-cqrs']).toBe('latest');
     expect(pkg.dependencies['@galaxy-stack/orbit-mapped-types']).toBe('latest');
     expect(pkg.dependencies['@galaxy-stack/orbit-swagger']).toBe('latest');
-    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.3.2');
-    expect(pkg.dependencies['@galaxy-stack/orbit-common']).toBe('^0.2.1');
+    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.4.0');
+    expect(pkg.dependencies['@galaxy-stack/orbit-common']).toBe('^0.3.0');
     expect(migratePackageJson(pkgPath)).toBe(false);
   });
 });
@@ -282,7 +372,7 @@ describe('runMigration', () => {
     expect(report!.summary.warnings).toBeGreaterThan(0);
 
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf-8'));
-    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.3.2');
+    expect(pkg.dependencies['@galaxy-stack/orbit-core']).toBe('^0.4.0');
     expect(readFileSync(join(dir, 'src', 'main.ts'), 'utf-8')).toContain('OrbitFactory.create');
     expect(readFileSync(join(dir, 'src', 'main.ts'), 'utf-8')).not.toContain('NestFactory');
   });
@@ -384,14 +474,19 @@ describe('analyzeProject', () => {
     expect(out).toContain('Medium');
   });
 
-  test('flags CQRS, Swagger mapped types, setGlobalPrefix and NestJS-only helpers for review', async () => {
+  test('flags CQRS, Swagger mapped types, throttler gaps and NestJS-only helpers for review', async () => {
     const dir = tmp();
     mkdirSync(join(dir, 'src'), { recursive: true });
     writeFileSync(join(dir, 'package.json'), JSON.stringify({
       name: 'advanced',
-      dependencies: { '@nestjs/cqrs': '^11.0.0', '@nestjs/swagger': '^11.0.0' },
+      dependencies: { '@nestjs/cqrs': '^11.0.0', '@nestjs/swagger': '^11.0.0', '@nestjs/throttler': '^6.4.0' },
     }));
     writeFileSync(join(dir, 'src', 'main.ts'), "app.setGlobalPrefix('api');\n");
+    writeFileSync(join(dir, 'src', 'app.module.ts'), [
+      "import { ThrottlerModule, ThrottlerStorageService } from '@nestjs/throttler';",
+      'export class AppModule {}',
+      "ThrottlerModule.forRoot({ ttl: 60000, setHeaders: false, storage: new ThrottlerStorageService() });",
+    ].join('\n'));
     writeFileSync(join(dir, 'src', 'heroes.saga.ts'), [
       "import { Saga, ofType, CqrsModule } from '@nestjs/cqrs';",
       'export class HeroesSaga {}',
@@ -413,14 +508,63 @@ describe('analyzeProject', () => {
       console.log = log;
     }
     const out = logs.join('\n');
-    expect(out).toContain('setGlobalPrefix - mount routes under a controller path instead');
+    // setGlobalPrefix is supported by Orbit and must no longer be flagged.
+    expect(out).not.toContain('setGlobalPrefix - mount routes under a controller path instead');
+    expect(out).not.toContain('setGlobalPrefix');
     expect(out).toContain('CqrsModule - use CqrsModule.forRoot()');
     expect(out).toContain('@nestjs/cqrs Command/Query classes');
     expect(out).toContain('NestJS-only CQRS/Swagger helper');
     expect(out).toContain('Swagger mapped-type helpers - import from @galaxy-stack/orbit-mapped-types');
     expect(out).toContain('@nestjs/cqrs → @galaxy-stack/orbit-cqrs');
     expect(out).toContain('@nestjs/swagger → @galaxy-stack/orbit-swagger');
+    expect(out).toContain('@nestjs/throttler → @galaxy-stack/orbit-throttler');
+    expect(out).toContain('Throttler time units - NestJS ttl/blockDuration are milliseconds, Orbit uses seconds (ttl: 60000 → 60 s)');
+    expect(out).toContain('Throttler setHeaders is not supported');
+    expect(out).toContain('ThrottlerStorageService is not exported by orbit-throttler');
     expect(out).toContain('Medium');
+  });
+
+  test('reports High compatibility for supported NestJS features (prefix, host routing, forwardRef, param pipes, throttler options)', async () => {
+    const dir = tmp();
+    mkdirSync(join(dir, 'src'), { recursive: true });
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({
+      name: 'supported-features',
+      dependencies: { '@nestjs/common': '^11.0.0', '@nestjs/core': '^11.0.0', '@nestjs/throttler': '^6.4.0' },
+    }));
+    writeFileSync(join(dir, 'src', 'main.ts'), [
+      "import { NestFactory } from '@nestjs/core';",
+      'const app = await NestFactory.create(AppModule);',
+      "app.setGlobalPrefix('api', { exclude: ['health'] });",
+    ].join('\n'));
+    writeFileSync(join(dir, 'src', 'stats.controller.ts'), [
+      "import { Controller, Get, HostParam, Body } from '@nestjs/common';",
+      "@Controller({ host: ':sub.example.com', path: 'stats' })",
+      'export class StatsController {',
+      "  @Get({ path: 'summary', host: 'api.example.com' })",
+      "  summary(@HostParam('sub') sub: string) { return sub; }",
+      "  @Get('typed') typed(@Body({ pipes: [], schema: createSchema }) body: unknown) { return body; }",
+      '}',
+    ].join('\n'));
+    writeFileSync(join(dir, 'src', 'app.module.ts'), [
+      "import { Module } from '@nestjs/common';",
+      "import { ThrottlerModule } from '@nestjs/throttler';",
+      '@Module({ imports: [ThrottlerModule.forRoot([{ name: \'short\', ttl: 1, limit: 3, blockDuration: 10, ipv6SubnetPrefix: 64 }])] })',
+      'export class AppModule {}',
+    ].join('\n'));
+
+    const logs: string[] = [];
+    const log = console.log;
+    console.log = (...args: unknown[]) => { logs.push(args.map(String).join(' ')); };
+    try {
+      await analyzeProject(dir);
+    } finally {
+      console.log = log;
+    }
+    const out = logs.join('\n');
+    expect(out).not.toContain('Items Requiring Manual Review');
+    expect(out).not.toContain('Throttler time units');
+    expect(out).not.toContain('setGlobalPrefix');
+    expect(out).toContain('High');
   });
 
   test('reports High compatibility for a clean project', async () => {

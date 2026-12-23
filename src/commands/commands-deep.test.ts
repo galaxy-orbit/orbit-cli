@@ -101,6 +101,14 @@ describe('migrate templates', () => {
     expect(mainTsTemplate).not.toMatch(/^\s*app\.enableVersioning\(\)/m);
   });
 
+  test('mainTsTemplate hints setGlobalPrefix (with exclude) without enabling it', () => {
+    expect(mainTsTemplate).toContain("// app.setGlobalPrefix('api');");
+    expect(mainTsTemplate).toContain("// app.setGlobalPrefix('api', { exclude: ['health'] });");
+    // Prefix is opt-in: the hint must stay commented, and the old controller-path workaround is gone.
+    expect(mainTsTemplate).not.toMatch(/^\s*app\.setGlobalPrefix\(/m);
+    expect(mainTsTemplate).not.toContain("@Controller('api/users')");
+  });
+
   test('appModuleTemplate declares AppModule with orbit-core Module', () => {
     expect(appModuleTemplate).toContain("@galaxy-stack/orbit-core");
     expect(appModuleTemplate).toContain('export class AppModule');
@@ -160,7 +168,7 @@ describe('newProjectCommand — generated docs for versioning', () => {
     await newProjectCommand('versioned-app', {
       directory: projectDir,
       skipInstall: true,
-      orbitVersions: { core: '^0.3.2', common: '^0.2.1' },
+      orbitVersions: { core: '^0.4.0', common: '^0.3.0' },
     });
     const mainTs = readFileSync(join(projectDir, 'src/main.ts'), 'utf-8');
     expect(mainTs).toContain('// app.enableVersioning();');
@@ -172,5 +180,26 @@ describe('newProjectCommand — generated docs for versioning', () => {
     expect(readme).toContain("@Version('1')");
     expect(readme).toContain('VersioningType');
     expect(readme).toContain('orbit-core 0.3.2+');
+  }, 30000);
+
+  test('api scaffold hints global prefix (with exclude) and documents it in its README', async () => {
+    const root = tmpRoot();
+    const projectDir = join(root, 'prefixed-app');
+    await newProjectCommand('prefixed-app', {
+      directory: projectDir,
+      skipInstall: true,
+      orbitVersions: { core: '^0.4.0', common: '^0.3.0' },
+    });
+    const mainTs = readFileSync(join(projectDir, 'src/main.ts'), 'utf-8');
+    expect(mainTs).toContain("// app.setGlobalPrefix('api');");
+    expect(mainTs).toContain("// app.setGlobalPrefix('api', { exclude: ['health'] });");
+    expect(mainTs).toContain('orbit-core 0.4.0+');
+    expect(mainTs).not.toMatch(/^\s*app\.setGlobalPrefix\(/m);
+    const readme = readFileSync(join(projectDir, 'README.md'), 'utf-8');
+    expect(readme).toContain('## Global Prefix');
+    expect(readme).toContain("app.setGlobalPrefix('api')");
+    expect(readme).toContain("{ exclude: ['health'] }");
+    expect(readme).toContain('orbit-core 0.4.0+');
+    expect(readme).toContain('app.getGlobalPrefix()');
   }, 30000);
 });

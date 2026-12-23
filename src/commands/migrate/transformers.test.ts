@@ -7,6 +7,9 @@ import {
   transformPassportToAuth,
   transformBcryptToBun,
   transformClassValidator,
+  transformThrottler,
+  findThrottlerGaps,
+  summarizeThrottlerGaps,
   transformAll,
 } from './transformers';
 
@@ -101,6 +104,41 @@ describe('transformImports', () => {
       "import { Controller, Version, VERSION_NEUTRAL, VersioningType, VersioningOptions } from '@galaxy-stack/orbit-core';",
     );
     expect(code).toContain("import { Body } from '@galaxy-stack/orbit-common';");
+  });
+
+  test('maps forwardRef from @nestjs/common to orbit-core (single import with Inject)', () => {
+    const { code, changes } = transformImports(
+      `import { Inject, Injectable, forwardRef } from '@nestjs/common';`,
+    );
+    expect(code).toBe("import { Inject, Injectable, forwardRef } from '@galaxy-stack/orbit-core';");
+    expect(code).not.toContain('orbit-common');
+    expect(changes).toContain('Import: @nestjs/common → @galaxy-stack/orbit-core');
+  });
+
+  test('keeps constructor @Inject(forwardRef(() => X)) wiring untouched on the core import', () => {
+    const src = [
+      "import { Inject, Injectable, forwardRef } from '@nestjs/common';",
+      "import { CatsService } from './cats.service';",
+      '@Injectable()',
+      'export class CatsService {',
+      '  constructor(@Inject(forwardRef(() => CatsService)) private readonly cats: CatsService) {}',
+      '}',
+    ].join('\n');
+    const { code, warnings } = transformImports(src);
+    expect(code).toContain("import { Inject, Injectable, forwardRef } from '@galaxy-stack/orbit-core';");
+    expect(code).toContain('@Inject(forwardRef(() => CatsService))');
+    expect(warnings).toHaveLength(0);
+  });
+
+  test('routes host routing and middleware symbols from @nestjs/common to orbit-core', () => {
+    const { code, changes } = transformImports(
+      `import { Controller, Get, HostParam, RequestMethod, type MiddlewareConsumer, type NestModule, Body } from '@nestjs/common';`,
+    );
+    expect(code).toContain(
+      "import { Controller, Get, HostParam, RequestMethod, type MiddlewareConsumer, type NestModule } from '@galaxy-stack/orbit-core';",
+    );
+    expect(code).toContain("import { Body } from '@galaxy-stack/orbit-common';");
+    expect(changes).toContain('Import: @nestjs/common → @galaxy-stack/orbit-core + @galaxy-stack/orbit-common (split)');
   });
 
   test('maps @nestjs/cqrs and keeps supported symbols', () => {
@@ -244,9 +282,18 @@ describe('transformFactoryMethods', () => {
     expect(changes).toContain('Removed type argument from OrbitFactory.create');
   });
 
-  test('warns that setGlobalPrefix has no Orbit equivalent', () => {
-    const { warnings } = transformFactoryMethods(`app.setGlobalPrefix('api');`);
-    expect(warnings.some(w => w.includes('setGlobalPrefix') && w.includes("@Controller('api/users')"))).toBe(true);
+  test('preserves app.setGlobalPrefix(prefix, { exclude }) without warnings', () => {
+    const src = [
+      "const app = await NestFactory.create(AppModule);",
+      "app.setGlobalPrefix('api');",
+      "app.setGlobalPrefix('api', { exclude: ['health', { path: 'metrics', method: RequestMethod.GET }] });",
+    ].join('\n');
+    const { code, warnings } = transformFactoryMethods(src);
+    expect(code).toContain("app.setGlobalPrefix('api');");
+    expect(code).toContain(
+      "app.setGlobalPrefix('api', { exclude: ['health', { path: 'metrics', method: RequestMethod.GET }] });",
+    );
+    expect(warnings).toHaveLength(0);
   });
 
   test('idempotent on already-migrated code', () => {
@@ -407,6 +454,176 @@ describe('transformClassValidator', () => {
     const { code, warnings } = transformClassValidator(src);
     expect(code).toBe(src);
     expect(warnings.some(w => w.includes('Zod'))).toBe(true);
+  });
+});
+
+describe('transformThrottler', () => {
+  test('leaves supported NestJS throttler features untouched with no warnings', () => {
+    const src = [
+      "import { ThrottlerModule, Throttle, SkipThrottle, ThrottlerGuard } from '@nestjs/throttler';",
+      'ThrottlerModule.forRoot([',
+      "  { name: 'short', ttl: 1, limit: 3, blockDuration: 10, ipv6SubnetPrefix: 64 },",
+      "  { name: 'long', ttl: 60, limit: 100 },",
+      ']);',
+      '@Throttle({ short: { limit: 2, ttl: 5, blockDuration: 30 } })',
+      '@SkipThrottle({ long: true })',
+      'export class UsersController {}',
+      'ThrottlerModule.forRootAsync({ useFactory: () => ({ throttlers: [{ limit: 10, ttl: 60 }], ipv6SubnetPrefix: 48 }) });',
+    ].join('\n');
+    const { code, changes, warnings } = transformThrottler(src);
+    expect(code).toBe(src);
+    expect(changes).toHaveLength(0);
+    expect(warnings).toHaveLength(0);
+  });
+
+  test('leaves host routing, forwardRef and parameter pipe shorthand untouched', () => {
+    const src = [
+      "import { Controller, Get, HostParam, Inject, forwardRef, Body, Query } from '@nestjs/common';",
+      "@Controller({ host: ':sub.example.com', path: 'stats' })",
+      'export class StatsController {',
+      "  @Get({ path: 'summary', host: 'api.example.com' })",
+      "  summary(@HostParam('sub') sub: string) {}",
+      "  @Get('typed')",
+      "  typed(@Body({ pipes: [], schema: createSchema }) body: unknown, @Query(TrimPipe) q: string) {}",
+      '}',
+      '@Injectable()',
+      'export class CatsService { constructor(@Inject(forwardRef(() => CatsService)) cats: CatsService) {} }',
+    ].join('\n');
+    const { warnings } = transformThrottler(src);
+    expect(warnings).toHaveLength(0);
+    const all = transformAll(src);
+    expect(all.warnings).toHaveLength(0);
+    expect(all.code).toContain(`@Controller({ host: ':sub.example.com', path: 'stats' })`);
+    expect(all.code).toContain("import { Controller, Get, HostParam, Inject, forwardRef } from '@galaxy-stack/orbit-core';");
+  });
+
+  test('warns about millisecond ttl/blockDuration and suggests seconds', () => {
+    const src = [
+      "import { ThrottlerModule } from '@nestjs/throttler';",
+      'ThrottlerModule.forRoot([{ name: \'short\', ttl: 60000, limit: 3 }]);',
+      'ThrottlerModule.forRoot({ ttl: 15 * 60 * 1000, blockDuration: 300000 });',
+    ].join('\n');
+    const gaps = findThrottlerGaps(src);
+    expect(gaps).toHaveLength(1);
+    expect(gaps[0].kind).toBe('time-units');
+    if (gaps[0].kind === 'time-units') {
+      expect(gaps[0].values).toEqual([
+        { option: 'ttl', raw: '60000', seconds: '60' },
+        { option: 'ttl', raw: '15 * 60 * 1000', seconds: '900' },
+        { option: 'blockDuration', raw: '300000', seconds: '300' },
+      ]);
+    }
+    const { code, warnings } = transformThrottler(src);
+    expect(code).toBe(src);
+    expect(warnings.some(w => w.includes('milliseconds in NestJS') && w.includes('60000') && w.includes('60 s'))).toBe(true);
+    expect(warnings.some(w => w.includes('15 * 60 * 1000') && w.includes('900 s'))).toBe(true);
+    expect(warnings.some(w => w.includes('300000') && w.includes('300 s'))).toBe(true);
+  });
+
+  test('does not flag another module ttl in the same file or already-migrated Orbit values', () => {
+    const mixed = [
+      "import { ThrottlerModule } from '@nestjs/throttler';",
+      "import { CacheModule } from '@nestjs/cache-manager';",
+      'CacheModule.register({ ttl: 60000 });',
+      'ThrottlerModule.forRoot([{ name: \'short\', ttl: 1, limit: 3 }]);',
+    ].join('\n');
+    expect(findThrottlerGaps(mixed)).toHaveLength(0);
+
+    const migrated = [
+      "import { ThrottlerModule, ThrottlerMemoryStorage } from '@galaxy-stack/orbit-throttler';",
+      'ThrottlerModule.forRoot({ ttl: 60, blockDuration: 300, throttlers: [{ limit: 10, ttl: 60 }] });',
+    ].join('\n');
+    expect(findThrottlerGaps(migrated)).toHaveLength(0);
+  });
+
+  test('warns about NestJS time helpers (millisecond return values, not exported)', () => {
+    const src = [
+      "import { ThrottlerModule, seconds, minutes } from '@nestjs/throttler';",
+      'ThrottlerModule.forRoot({ ttl: seconds(60), limit: 10 });',
+    ].join('\n');
+    const { warnings } = transformThrottler(src);
+    expect(warnings.some(w => w.includes('seconds()') && w.includes('minutes()') && w.includes('milliseconds'))).toBe(true);
+  });
+
+  test('warns about generateKey option and Nest-style overrides, not Orbit keyGenerator overrides', () => {
+    const optionSrc = [
+      "import { ThrottlerModule } from '@nestjs/throttler';",
+      'ThrottlerModule.forRoot({ throttlers: [{ limit: 1, ttl: 60 }], generateKey: (ctx, tracker, name) => name });',
+    ].join('\n');
+    expect(findThrottlerGaps(optionSrc).map(g => g.kind)).toEqual(['key-generation']);
+    expect(transformThrottler(optionSrc).warnings.some(w => w.includes('keyGenerator(context, suffix?)'))).toBe(true);
+
+    const nestOverride = [
+      "import { ThrottlerGuard } from '@nestjs/throttler';",
+      'export class G extends ThrottlerGuard {',
+      "  protected generateKey(context: ExecutionContext, suffix: string, name: string): string { return 'x'; }",
+      '}',
+    ].join('\n');
+    const overrideWarnings = transformThrottler(nestOverride).warnings;
+    expect(overrideWarnings.some(w => w.includes('generateKey override') && w.includes('keyGenerator'))).toBe(true);
+
+    const orbitOverride = [
+      "import { ThrottlerGuard, type ThrottlerContext } from '@galaxy-stack/orbit-throttler';",
+      'export class G extends ThrottlerGuard {',
+      '  protected generateKey(context: ThrottlerContext, tracker: string, suffix?: string) { return tracker; }',
+      '}',
+    ].join('\n');
+    expect(findThrottlerGaps(orbitOverride)).toHaveLength(0);
+  });
+
+  test('warns about setHeaders, ThrottlerStorageService and custom storage shapes', () => {
+    const src = [
+      "import { ThrottlerModule, ThrottlerStorageService } from '@nestjs/throttler';",
+      'ThrottlerModule.forRoot({ throttlers: [{ limit: 1, ttl: 60 }], setHeaders: false, storage: new ThrottlerStorageService() });',
+    ].join('\n');
+    const kinds = findThrottlerGaps(src).map(g => g.kind);
+    expect(kinds).toContain('headers');
+    expect(kinds).toContain('storage-service');
+
+    const custom = [
+      "import { ThrottlerStorage, ThrottlerModule } from '@nestjs/throttler';",
+      'export class CustomStorage implements ThrottlerStorage {',
+      '  async increment(key: string, ttl: number, limit: number, blockDuration: number, name: string) { return { totalHits: 1, timeToExpire: 1, isBlocked: false, timeToBlockExpire: 0 }; }',
+      '}',
+      'ThrottlerModule.forRoot({ throttlers: [], storage: new CustomStorage() });',
+    ].join('\n');
+    const customWarnings = transformThrottler(custom).warnings;
+    expect(customWarnings.some(w => w.includes('Custom throttler storage') && w.includes('expiresAt'))).toBe(true);
+    expect(customWarnings.some(w => w.includes('implements ThrottlerStorage'))).toBe(true);
+  });
+
+  test('reports NestJS throttler exports that orbit-throttler does not provide', () => {
+    const src = [
+      "import { ThrottlerModule, InjectThrottlerOptions, throttlerMessage, getStorageToken } from '@nestjs/throttler';",
+      'ThrottlerModule.forRoot({ limit: 10, ttl: 1 });',
+    ].join('\n');
+    const { warnings } = transformThrottler(src);
+    expect(warnings.some(w => w.includes('InjectThrottlerOptions') && w.includes('@Inject(THROTTLER_OPTIONS)'))).toBe(true);
+    expect(warnings.some(w => w.includes('throttlerMessage') && w.includes('errorMessage'))).toBe(true);
+    expect(warnings.some(w => w.includes('getStorageToken') && w.includes('THROTTLER_STORAGE'))).toBe(true);
+    // The whole import is rewritten to orbit-throttler and the gaps stay visible.
+    const all = transformAll(src);
+    expect(all.code).toContain("import { ThrottlerModule, InjectThrottlerOptions, throttlerMessage, getStorageToken } from '@galaxy-stack/orbit-throttler';");
+    expect(all.warnings.some(w => w.includes('not provided by @galaxy-stack/orbit-throttler'))).toBe(true);
+  });
+
+  test('summarizeThrottlerGaps produces concise analyze lines', () => {
+    const src = [
+      "import { ThrottlerModule, ThrottlerStorageService } from '@nestjs/throttler';",
+      'ThrottlerModule.forRoot({ throttlers: [{ limit: 1, ttl: 60000 }], setHeaders: false, storage: new ThrottlerStorageService() });',
+    ].join('\n');
+    const lines = summarizeThrottlerGaps(findThrottlerGaps(src));
+    expect(lines.some(l => l.includes('Throttler time units') && l.includes('ttl: 60000 → 60 s'))).toBe(true);
+    expect(lines.some(l => l.includes('setHeaders'))).toBe(true);
+    expect(lines.some(l => l.includes('ThrottlerStorageService'))).toBe(true);
+  });
+
+  test('ignores commented-out throttler options and files without throttler usage', () => {
+    expect(findThrottlerGaps('const x = 1;')).toHaveLength(0);
+    expect(findThrottlerGaps('// TTL is 60000 in the old config\nconst ttl = 5;')).toHaveLength(0);
+    expect(
+      findThrottlerGaps("import { ThrottlerModule } from '@nestjs/throttler';\n// ThrottlerModule.forRoot({ ttl: 60000 });\nThrottlerModule.forRoot({ ttl: 60, limit: 10 });"),
+    ).toHaveLength(0);
   });
 });
 

@@ -288,6 +288,11 @@ async function bootstrap() {
     logger: true,
   });
 
+  // Global route prefix (orbit-core 0.4.0+) is opt-in. Uncomment to prepend a
+  // path to every route; excluded routes keep their base path:
+  // app.setGlobalPrefix('api');
+  // app.setGlobalPrefix('api', { exclude: ['health'] });
+
   // API versioning (orbit-core 0.3.2+) is opt-in. Uncomment for URI versioning
   // (/v1/...), then set @Controller({ version: '1' }) or @Version('1') on routes.
   // For header/media/custom versioning import VersioningType from orbit-core:
@@ -484,6 +489,14 @@ Handlers are declared with \`@MessagePattern\` / \`@EventPattern\` in \`src/app.
         : `## HTTP API
 
 \`GET /\` returns a JSON greeting from \`AppController\`.
+
+## Global Prefix
+
+Global prefixing is opt-in (orbit-core 0.4.0+). Uncomment \`app.setGlobalPrefix('api')\` in
+\`src/main.ts\` before \`listen()\` to prepend a path to every route; pass
+\`{ exclude: ['health'] }\` to skip specific routes. NestJS composition order is global
+prefix -> URI version -> controller -> method, and \`app.getGlobalPrefix()\` /
+\`app.getGlobalPrefixOptions()\` inspect the setting.
 
 ## API Versioning
 

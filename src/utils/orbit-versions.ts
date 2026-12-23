@@ -5,14 +5,14 @@
  * faster than the CLI. Resolve the newest published release from the npm
  * registry (dist-tag `latest`) and fall back to the pinned constants offline.
  */
-export const ORBIT_PACKAGE_FALLBACK = Object.freeze({ core: '^0.3.2', common: '^0.2.1' });
+export const ORBIT_PACKAGE_FALLBACK = Object.freeze({ core: '^0.4.0', common: '^0.3.0' });
 
 /** Pinned ranges for the optional project templates (graphql / microservice). */
 export const TEMPLATE_PACKAGE_FALLBACK = Object.freeze({
-  graphql: '^0.1.17',
+  graphql: '^0.1.18',
   graphqlPeer: '^16.9.0',
-  microservices: '^0.1.11',
-  microservicesTcp: '^0.1.10',
+  microservices: '^0.1.12',
+  microservicesTcp: '^0.1.11',
 });
 
 const PACKAGES = Object.freeze({ core: '@galaxy-stack/orbit-core', common: '@galaxy-stack/orbit-common' });

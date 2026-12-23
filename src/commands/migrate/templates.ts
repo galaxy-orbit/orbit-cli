@@ -8,7 +8,9 @@ async function bootstrap() {
   // Enable CORS if needed
   // app.enableCors();
   
-  // Global prefix belongs on the controller, e.g. @Controller('api/users');
+  // App-wide route prefix — prepended to every route (excluded paths skip it):
+  // app.setGlobalPrefix('api');
+  // app.setGlobalPrefix('api', { exclude: ['health'] });
 
   // API versioning (orbit-core 0.3.2+) is opt-in; uncomment for URI versioning
   // (/v1/...), then set @Controller({ version: '1' }) or @Version('1').

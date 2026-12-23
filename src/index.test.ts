@@ -168,7 +168,7 @@ describe('orbit new --template', () => {
       template: 'microservice',
       skipInstall: true,
       orbitVersions: { core: '^0.3.0', common: '^0.2.0' },
-      templateVersions: { microservices: '^0.1.11', microservicesTcp: '^0.1.10' },
+      templateVersions: { microservices: '^0.1.12', microservicesTcp: '^0.1.11' },
     });
     const main = readFileSync(join(dir, 'src/main.ts'), 'utf-8');
     const handler = readFileSync(join(dir, 'src/app.handler.ts'), 'utf-8');
@@ -182,8 +182,8 @@ describe('orbit new --template', () => {
     expect(handler).toContain("@EventPattern('user.created')");
     expect(handler).not.toContain('MessageHandler');
     expect(handler).not.toContain('EventHandler');
-    expect(pkgJson.dependencies['@galaxy-stack/orbit-microservices']).toBe('^0.1.11');
-    expect(pkgJson.dependencies['@galaxy-stack/orbit-microservices-tcp']).toBe('^0.1.10');
+    expect(pkgJson.dependencies['@galaxy-stack/orbit-microservices']).toBe('^0.1.12');
+    expect(pkgJson.dependencies['@galaxy-stack/orbit-microservices-tcp']).toBe('^0.1.11');
   }, 30000);
 
   test('exposes exactly the documented template names', () => {

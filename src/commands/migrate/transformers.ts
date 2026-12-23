@@ -58,8 +58,24 @@ export const CORE_COMMON_SYMBOLS: ReadonlySet<string> = new Set([
   'Global',
   'Injectable',
   'Inject',
+  // forwardRef also exists in orbit-common, but constructor circular DI is
+  // written as `@Inject(forwardRef(() => X))`; keeping both in orbit-core makes
+  // that a single import (matching the docs), and the container's
+  // isForwardReference accepts the structural `{ forwardRef }` shape from
+  // either package.
+  'forwardRef',
   'Optional',
   'Scope',
+  // Host routing, middleware interfaces and RequestMethod. All are also
+  // exported by orbit-common, but the docs import them from orbit-core (core
+  // re-exports them from 0.4.1 onward) — keep them in the same import as
+  // Controller/Module. MiddlewareConsumer and NestModule are type-only
+  // interfaces in both packages; RequestMethod is a runtime enum.
+  'HostParam',
+  'RequestMethod',
+  'MiddlewareConsumer',
+  'NestModule',
+
   // API versioning (orbit-core 0.3.2+). orbit-common exports Version/VERSION_NEUTRAL
   // too, but VersioningType/VersioningOptions only exist in orbit-core.
   'Version',
@@ -379,12 +395,11 @@ export function transformFactoryMethods(code: string): TransformResult {
     );
   }
 
-  if (/\bsetGlobalPrefix\s*\(/.test(result)) {
-    warnings.push(
-      "setGlobalPrefix has no Orbit equivalent — mount routes under a controller path instead, e.g. @Controller('api/users'); app.enableVersioning({ prefix }) only affects version segments",
-    );
-  }
-
+  // `app.setGlobalPrefix(prefix, { exclude? })` is supported by Orbit's
+  // OrbitApplication (version prefix -> controller path -> method path -> global
+  // prefix), so the call is left untouched. Host-based routing, constructor
+  // `@Inject(forwardRef(() => X))`, parameter pipe shorthand and throttler
+  // options are likewise supported and preserved by the migration.
   if (/NestFactory\.create\b/.test(result)) {
     result = result.replace(/NestFactory\.create(?!Microservice|ApplicationContext)\b/g, 'OrbitFactory.create');
     changes.push('NestFactory → OrbitFactory');
@@ -579,8 +594,322 @@ export function transformClassValidator(code: string): TransformResult {
   return { code: result, changes, warnings };
 }
 
+/**
+ * Throttler configuration that changes meaning between NestJS and Orbit.
+ * The migration preserves the code (there is no safe automatic rewrite), so
+ * every gap reported here still needs a manual edit.
+ */
+export type ThrottlerGap =
+  | {
+      kind: 'time-units';
+      values: Array<{ option: 'ttl' | 'blockDuration'; raw: string; seconds: string }>;
+    }
+  | { kind: 'time-helpers'; helpers: string[] }
+  | { kind: 'key-generation'; source: string }
+  | { kind: 'headers' }
+  | { kind: 'storage-service' }
+  | { kind: 'custom-storage'; reasons: string[] }
+  | { kind: 'missing-symbols'; symbols: Array<{ name: string; hint: string }> };
+
+const THROTTLER_TIME_HELPERS = ['seconds', 'minutes', 'hours', 'days', 'weeks'] as const;
+
+/**
+ * NestJS `@nestjs/throttler` exports that orbit-throttler does not provide.
+ * They are reported (not silently left to fail at runtime); replacements are
+ * manual because several are decorators/tokens whose shape changed.
+ */
+export const THROTTLER_UNSUPPORTED_SYMBOLS: Readonly<Record<string, string>> = Object.freeze({
+  InjectThrottlerOptions: 'use @Inject(THROTTLER_OPTIONS) from @galaxy-stack/orbit-throttler',
+  InjectThrottlerStorage: 'use @Inject(THROTTLER_STORAGE) from @galaxy-stack/orbit-throttler',
+  throttlerMessage: "use a string message (the default is 'Too Many Requests') or the errorMessage option",
+  getOptionsToken: 'Orbit uses the fixed THROTTLER_OPTIONS symbol (there is no per-module token factory)',
+  getStorageToken: 'Orbit uses the fixed THROTTLER_STORAGE symbol (there is no per-module token factory)',
+  DEFAULT_SWEEP_INTERVAL:
+    'not exported; new ThrottlerMemoryStorage(cleanupIntervalMs) takes the sweep interval (default 60000 ms)',
+  ThrottlerGetTrackerFunction: 'use the ThrottlerGetTracker type',
+  ThrottlerGenerateKeyFunction: 'use the ThrottlerKeyGenerator type',
+  ThrottlerSkipIfFunction: 'use the ThrottlerSkipIf type',
+  Resolvable: 'use ThrottlerResolvable<T>',
+});
+
+/**
+ * Remove comments only. Import paths survive so package detection and symbol
+ * extraction work; option scanning uses the string-stripped variant below.
+ */
+function stripCommentsForThrottlerDetection(code: string): string {
+  return code
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+}
+
+/**
+ * Remove comments and simple string literals so commented-out options and
+ * message strings are not reported as configuration.
+ */
+function stripForThrottlerDetection(code: string): string {
+  return stripCommentsForThrottlerDetection(code)
+    .replace(/'(?:[^'\\\n]|\\.)*'/g, "''")
+    .replace(/"(?:[^"\\\n]|\\.)*"/g, '""');
+}
+
+function importedNamesFrom(code: string, packageName: string): string[] {
+  const names: string[] = [];
+  const importRe = new RegExp(
+    `import\\s*(?:type\\s+)?\\{([^}]*)\\}\\s*from\\s*['"]${escapeRegex(packageName)}['"]`,
+    'g',
+  );
+  for (const match of code.matchAll(importRe)) {
+    for (const specifier of splitSpecifiers(match[1])) {
+      names.push(specifierName(specifier));
+    }
+  }
+  return names;
+}
+
+function looksLikeNestMilliseconds(value: number, nestImport: boolean): boolean {
+  if (!Number.isFinite(value) || value < 1000) return false;
+  // In a NestJS-origin file every value >= 1000 is almost certainly ms.
+  if (nestImport) return true;
+  // Already-migrated files (orbit-throttler import): only keep warning for
+  // values that strongly look like ms (e.g. 60000, 300000), so legitimate
+  // Orbit values such as 3600 s (1 hour) are not flagged on a re-run.
+  return value >= 60000 && value % 1000 === 0;
+}
+
+function formatSeconds(value: number): string {
+  const seconds = value / 1000;
+  return Number.isInteger(seconds) ? String(seconds) : String(Number(seconds.toFixed(3)));
+}
+
+/** Return the text between a balanced pair of brackets starting at `openIndex`. */
+function balancedSlice(source: string, openIndex: number): string {
+  const open = source[openIndex];
+  const close = open === '(' ? ')' : open === '[' ? ']' : '}';
+  let depth = 0;
+  for (let i = openIndex; i < source.length; i++) {
+    if (source[i] === open) depth++;
+    else if (source[i] === close) {
+      depth--;
+      if (depth === 0) return source.slice(openIndex, i + 1);
+    }
+  }
+  return source.slice(openIndex);
+}
+
+/**
+ * Extract only the throttler-owned option regions of a file so a shared
+ * `ttl` option from another module (e.g. CacheModule) in the same file is not
+ * misreported as a throttler time unit:
+ * - `ThrottlerModule.forRoot(...)` / `ThrottlerModule.forRootAsync(...)`
+ * - `@Throttle(...)`
+ * - `throttlers: [...]`
+ * Falls back to the whole (string-stripped) source when options live in a
+ * separate constant.
+ */
+function throttlerOptionRegions(cleaned: string): string[] {
+  const regions: string[] = [];
+  const markers = [/ThrottlerModule\.forRoot\s*\(/g, /ThrottlerModule\.forRootAsync\s*\(/g, /@Throttle\s*\(/g, /\bthrottlers\s*:\s*\[/g];
+  for (const marker of markers) {
+    for (const match of cleaned.matchAll(marker)) {
+      const text = match[0];
+      const last = text[text.length - 1];
+      const openIndex = (match.index ?? 0) + text.length - 1;
+      if (last !== '(' && last !== '[') continue;
+      regions.push(balancedSlice(cleaned, openIndex));
+    }
+  }
+  return regions.length > 0 ? regions : [cleaned];
+}
+
+/**
+ * Detect genuine NestJS -> Orbit throttler semantic gaps in one file.
+ * Supported features (array form, blockDuration, ipv6SubnetPrefix,
+ * forRootAsync, named tiers, function values, getTracker/skipIf/ignoreUserAgents)
+ * produce no gaps.
+ */
+export function findThrottlerGaps(code: string): ThrottlerGap[] {
+  // Imports are read from the comment-free source (string literals intact);
+  // option values and storage usage from the string-stripped source.
+  const withoutComments = stripCommentsForThrottlerDetection(code);
+  const cleaned = stripForThrottlerDetection(code);
+  const nestImport = /from\s+['"]@nestjs\/throttler['"]/.test(withoutComments);
+  const orbitImport = /from\s+['"]@galaxy-stack\/orbit-throttler['"]/.test(withoutComments);
+  const usesThrottler =
+    nestImport ||
+    orbitImport ||
+    /\b(?:ThrottlerModule|ThrottlerGuard|ThrottlerException|ThrottlerMemoryStorage|ThrottlerRedisStorage|ThrottlerStorageService|ThrottlerStorage)\b/.test(cleaned) ||
+    /\b(?:Throttle|SkipThrottle)\s*\(/.test(cleaned) ||
+    /\bthrottlers\s*:/.test(cleaned);
+  if (!usesThrottler) return [];
+
+  const gaps: ThrottlerGap[] = [];
+
+  // 1. Time units: NestJS uses milliseconds, Orbit uses seconds. Handle plain
+  // numbers ("ttl: 60000") and arithmetic chains ("ttl: 60 * 1000", "15 * 60 * 1000").
+  const values: Array<{ option: 'ttl' | 'blockDuration'; raw: string; seconds: string }> = [];
+  const numericOptionRe =
+    /\b(ttl|blockDuration)\s*:\s*(?:(\d[\d_]*(?:\.\d+)?(?:\s*\*\s*\d[\d_]*(?:\.\d+)?)+)|(\d[\d_]*(?:\.\d+)?))\b/g;
+  for (const region of throttlerOptionRegions(cleaned)) {
+    for (const match of region.matchAll(numericOptionRe)) {
+      const option = match[1] as 'ttl' | 'blockDuration';
+      const expression = match[2];
+      const raw = expression !== undefined ? expression.replace(/\s+/g, ' ').trim() : match[3];
+      const value =
+        expression !== undefined
+          ? expression
+              .split('*')
+              .map(part => Number(part.trim().replace(/_/g, '')))
+              .reduce((product, n) => product * n, 1)
+          : Number(raw.replace(/_/g, ''));
+      if (!looksLikeNestMilliseconds(value, nestImport)) continue;
+      const entry = { option, raw, seconds: formatSeconds(value) };
+      if (!values.some(v => v.option === entry.option && v.raw === entry.raw)) values.push(entry);
+    }
+  }
+  if (values.length > 0) gaps.push({ kind: 'time-units', values });
+
+  // 2. NestJS time helpers (seconds/minutes/...) return milliseconds and are not exported by Orbit.
+  const throttlerImports = [
+    ...importedNamesFrom(withoutComments, '@nestjs/throttler'),
+    ...importedNamesFrom(withoutComments, '@galaxy-stack/orbit-throttler'),
+  ];
+  const helpers = [...new Set(throttlerImports.filter(name => (THROTTLER_TIME_HELPERS as readonly string[]).includes(name)))];
+  if (helpers.length > 0) gaps.push({ kind: 'time-helpers', helpers });
+
+  // 2b. Other NestJS throttler exports that orbit-throttler does not provide.
+  const unsupportedSymbols: Array<{ name: string; hint: string }> = [];
+  for (const name of [...new Set(throttlerImports)]) {
+    const hint = THROTTLER_UNSUPPORTED_SYMBOLS[name];
+    if (hint !== undefined) unsupportedSymbols.push({ name, hint });
+  }
+  if (unsupportedSymbols.length > 0) gaps.push({ kind: 'missing-symbols', symbols: unsupportedSymbols });
+
+  // 3. Key generation: NestJS generateKey option / guard override -> keyGenerator(context, suffix?).
+  const keySources: string[] = [];
+  if (/\bgenerateKey\s*:/.test(cleaned)) keySources.push('generateKey option');
+  const overrideMatch =
+    /(?:protected\s+|public\s+|private\s+)?(?:async\s+)?generateKey\s*\(([^)]*)\)\s*(?::\s*[^{;=]+)?\{/.exec(cleaned);
+  if (overrideMatch) {
+    const params = overrideMatch[1]
+      .split(',')
+      .map(param => param.trim().replace(/^\.\.\./, '').split(/[?:=]/)[0].trim())
+      .filter(Boolean);
+    const second = params[1] ?? '';
+    const third = params[2] ?? '';
+    // NestJS signature is generateKey(context, suffix, name); Orbit's protected
+    // helper is generateKey(context, tracker, suffix?). Use parameter names and
+    // arity to avoid flagging an already-adapted Orbit override.
+    const thirdIsName = /^name\b/.test(third);
+    const thirdIsRequired = third !== '' && !third.includes('?') && !third.includes('=');
+    const nestStyleOverride =
+      second === 'suffix' ||
+      thirdIsName ||
+      (nestImport && (second === '' || thirdIsRequired || !/tracker|throttler|counter/i.test(second)));
+    if (nestStyleOverride) keySources.push('generateKey override');
+  }
+  if (keySources.length > 0) gaps.push({ kind: 'key-generation', source: keySources.join(' + ') });
+
+  // 4. Header customization: NestJS setHeaders option/callback is not supported.
+  if (/\bsetHeaders\b/.test(cleaned)) gaps.push({ kind: 'headers' });
+
+  // 5. Storage classes.
+  if (/\bThrottlerStorageService\b/.test(cleaned)) gaps.push({ kind: 'storage-service' });
+
+  const storageReasons: string[] = [];
+  // A custom storage in a file that already uses the Orbit record shape
+  // (expiresAt) is assumed migrated; don't keep flagging it on re-runs.
+  const orbitStorageShape = (orbitImport || !nestImport) && /\bexpiresAt\b/.test(cleaned);
+  if (!orbitStorageShape && /\bimplements\s+ThrottlerStorage\b/.test(cleaned)) {
+    storageReasons.push('implements ThrottlerStorage');
+  }
+  const storageOptionRe = /\bstorage\s*:\s*(?:new\s+)?([A-Za-z_$][\w$]*)/g;
+  for (const match of cleaned.matchAll(storageOptionRe)) {
+    const target = match[1];
+    if (['ThrottlerMemoryStorage', 'ThrottlerRedisStorage', 'ThrottlerStorageService', 'this', 'null', 'undefined'].includes(target)) {
+      continue;
+    }
+    const reason = `storage: ${target}`;
+    if (!storageReasons.includes(reason)) storageReasons.push(reason);
+  }
+  if (!orbitStorageShape && storageReasons.length > 0) {
+    gaps.push({ kind: 'custom-storage', reasons: storageReasons });
+  }
+
+  return gaps;
+}
+
+/** Format one throttler gap as a full migration warning (used by `migrate`). */
+export function formatThrottlerGapWarning(gap: ThrottlerGap): string {
+  switch (gap.kind) {
+    case 'time-units': {
+      const list = gap.values.map(v => `${v.option}: ${v.raw} (→ ${v.seconds} s)`).join(', ');
+      return `Throttler time units: ttl/blockDuration are milliseconds in NestJS but SECONDS in Orbit — convert ${list} (or use the object form with Orbit units).`;
+    }
+    case 'time-helpers':
+      return `Throttler time helpers: ${gap.helpers.map(h => `${h}()`).join('/')} ${gap.helpers.length === 1 ? 'returns' : 'return'} milliseconds and ${gap.helpers.length === 1 ? 'is' : 'are'} not exported by @galaxy-stack/orbit-throttler — Orbit uses seconds directly (e.g. replace seconds(60) with 60 and drop the helper import).`;
+    case 'key-generation':
+      return `Throttler key generation: NestJS ${gap.source} has no direct equivalent — use the keyGenerator(context, suffix?) option (module / tier / @Throttle); suffix is undefined for the default tier, otherwise the tier name. The protected generateKey(context, tracker, suffix?) method still exists for subclasses, but Orbit keys are readable (Class-handler-tracker[-tier]) and no longer sha256-hashed, so existing buckets do not carry over.`;
+    case 'headers':
+      return `Throttler setHeaders is not supported in Orbit — the guard always writes X-RateLimit-Limit/Remaining/Reset (tier-suffixed for named tiers) and Retry-After headers; remove setHeaders and use middleware/interceptor if you need different headers.`;
+    case 'storage-service':
+      return `ThrottlerStorageService is not exported by @galaxy-stack/orbit-throttler — use ThrottlerMemoryStorage (the default) or ThrottlerRedisStorage and update the import/provider. Custom storages implement increment(key, ttl, limit?, blockDuration?, throttlerName?), get(key), reset(key) returning { totalHits, expiresAt, isBlocked, timeToExpire, timeToBlockExpire? }.`;
+    case 'custom-storage':
+      return `Custom throttler storage (${gap.reasons.join(', ')}) must follow Orbit's storage contract: increment(key, ttl, limit?, blockDuration?, throttlerName?), get(key), reset(key) returning { totalHits, expiresAt, isBlocked, timeToExpire, timeToBlockExpire? } — NestJS's record has no expiresAt and its increment requires all five arguments. Use ThrottlerMemoryStorage (default) or ThrottlerRedisStorage when possible.`;
+    case 'missing-symbols':
+      return `@nestjs/throttler exports not provided by @galaxy-stack/orbit-throttler: ${gap.symbols
+        .map(s => `${s.name} — ${s.hint}`)
+        .join('; ')}`;
+  }
+}
+
+/**
+ * Report NestJS throttler semantic gaps without rewriting the code. Supported
+ * features (array-form module options, blockDuration, ipv6SubnetPrefix,
+ * forRootAsync, named tiers, function-valued limits/ttls, keyGenerator,
+ * getTracker, skipIf, ignoreUserAgents) produce no warnings.
+ */
+export function transformThrottler(code: string): TransformResult {
+  return {
+    code,
+    changes: [],
+    warnings: findThrottlerGaps(code).map(formatThrottlerGapWarning),
+  };
+}
+
+
+/**
+ * Compact one-line summary of throttler gaps for `orbit migrate analyze`.
+ * Keeps the analyze output scannable while still naming every gap.
+ */
+export function summarizeThrottlerGaps(gaps: ThrottlerGap[]): string[] {
+  return gaps.map(gap => {
+    switch (gap.kind) {
+      case 'time-units':
+        return `Throttler time units - NestJS ttl/blockDuration are milliseconds, Orbit uses seconds (${gap.values
+          .map(v => `${v.option}: ${v.raw} → ${v.seconds} s`)
+          .join(', ')})`;
+      case 'time-helpers':
+        return `Throttler time helpers (${gap.helpers.join(', ')}) return milliseconds and are not exported by orbit-throttler - use seconds directly`;
+      case 'key-generation':
+        return `Throttler ${gap.source} - use keyGenerator(context, suffix?) instead (Orbit keys are readable, no sha256)`;
+      case 'headers':
+        return 'Throttler setHeaders is not supported - Orbit always writes X-RateLimit-* and Retry-After headers';
+      case 'storage-service':
+        return 'ThrottlerStorageService is not exported by orbit-throttler - use ThrottlerMemoryStorage / ThrottlerRedisStorage';
+      case 'custom-storage':
+        return `Custom throttler storage (${gap.reasons.join(', ')}) - Orbit storages need increment/get/reset returning { totalHits, expiresAt, isBlocked, timeToExpire }`;
+      case 'missing-symbols':
+        return `@nestjs/throttler symbols not exported by orbit-throttler - ${gap.symbols
+          .map(s => `${s.name}: ${s.hint}`)
+          .join('; ')}`;
+    }
+  });
+}
+
 export function transformAll(code: string): TransformResult {
   const transformers = [
+    // Runs first so it can still see the original `@nestjs/throttler` import.
+    transformThrottler,
     transformImports,
     transformFactoryMethods,
     transformPlatformAdapters,

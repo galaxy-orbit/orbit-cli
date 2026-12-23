@@ -6,8 +6,9 @@ import ora from 'ora';
 import {
   transformAll,
   transformImports,
+  findThrottlerGaps,
+  summarizeThrottlerGaps,
   NEST_IMPORT_MAP,
-  CORE_COMMON_SYMBOLS,
 } from './transformers';
 import { ORBIT_PACKAGE_FALLBACK } from '../../utils/orbit-versions';
 
@@ -377,8 +378,13 @@ export async function analyzeProject(projectPath: string): Promise<boolean> {
     if (content.includes('PassportStrategy')) {
       issues.push(`${rel}: PassportStrategy - migrate to orbit-auth AuthGuard`);
     }
-    if (content.includes('setGlobalPrefix')) {
-      issues.push(`${rel}: setGlobalPrefix - mount routes under a controller path instead`);
+    // Supported by Orbit and intentionally not flagged: app.setGlobalPrefix(prefix,
+    // { exclude }), host routing (@Controller({ host }), @Get({ path, host }),
+    // @HostParam), constructor @Inject(forwardRef(() => X)), parameter pipe
+    // shorthand (@Body(pipe), @Body({ pipes, schema }), @Query(pipe)) and
+    // throttler blockDuration / IPv6 / array module options.
+    for (const issue of summarizeThrottlerGaps(findThrottlerGaps(content))) {
+      issues.push(`${rel}: ${issue}`);
     }
     if (/\bCqrsModule\b/.test(content)) {
       issues.push(
